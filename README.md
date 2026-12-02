@@ -1,9 +1,9 @@
-# Darb Jordan (درب الأردن)
+# Rimalia (رمالية)
 
 **A static-first, bilingual (Arabic RTL / English LTR) travel agency showcase across Jordan's signature landscapes—featuring Astro Content Collections, a live JOD tour-price estimator island, and pre-filled WhatsApp trip inquiries.**
 
-> **Live Demo:** https://darb-jordan.pages.dev  
-> **Demo Mode Notice:** Darb Jordan is a fictional portfolio agency. All tour pricing in Jordanian Dinars (`JOD`), itineraries, and contact channels (including the reserved unassigned `+962 70 000 0000` number) are non-transactional demonstration samples.
+> **Live Demo:** https://rimalia.pages.dev  
+> **Demo Mode Notice:** Rimalia is a fictional portfolio agency. All tour pricing in Jordanian Dinars (`JOD`), itineraries, and contact channels (including the reserved unassigned `+962 70 000 0000` number) are non-transactional demonstration samples.
 
 ---
 

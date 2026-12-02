@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-const siteUrl = process.env.PUBLIC_SITE_URL || 'https://darb-jordan.pages.dev';
+const siteUrl = process.env.PUBLIC_SITE_URL || 'https://rimalia.pages.dev';
 
 export default defineConfig({
   site: siteUrl,

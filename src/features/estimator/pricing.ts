@@ -146,7 +146,7 @@ export function composeInquiryMessage(data: InquiryComposerInput): string {
 
   if (data.locale === 'ar') {
     const lines = [
-      'مرحباً فريق درب الأردن (رسالة عرض تجريبي)،',
+      'مرحباً فريق رمالية (رسالة عرض تجريبي)،',
       `أرغب بالاستفسار عن الباقة: ${data.packageTitle}`,
       `عدد المسافرين: ${travelersFormatted}`,
       `مستوى الإقامة: ${tierLabel}`,
@@ -161,7 +161,7 @@ export function composeInquiryMessage(data: InquiryComposerInput): string {
   }
 
   const lines = [
-    'Hello Darb Jordan team (Demo inquiry),',
+    'Hello Rimalia team (Demo inquiry),',
     `Selected package: ${data.packageTitle}`,
     `Travelers: ${travelersFormatted}`,
     `Accommodation tier: ${tierLabel}`,

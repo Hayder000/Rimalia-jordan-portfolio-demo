@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Darb Jordan bilingual smoke flows', () => {
+test.describe('Rimalia bilingual smoke flows', () => {
   test('switches locales preserving route, verifies RTL/LTR and zero console errors', async ({
     page
   }) => {

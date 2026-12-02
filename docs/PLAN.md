@@ -1,9 +1,9 @@
-# Project Plan: Darb Jordan (درب الأردن) — Bilingual Jordan Travel Agency Demo
+# Project Plan: Rimalia (رمالية) — Bilingual Jordan Travel Agency Demo
 
 ## 1. Goal and Client Persona
 
 - **Goal:** Build a cinematic, static-exportable bilingual (Arabic & English) portfolio demo website for a fictional boutique Jordan travel agency, showcasing Jordan's five signature destinations (Petra, Wadi Rum, Dead Sea, Jerash, Aqaba), curated tour packages, a client-side JOD tour-price estimator, and a pre-filled WhatsApp inquiry flow.
-- **Client Persona:** **Darb Jordan (درب الأردن)** — a fictional boutique inbound & domestic travel studio based on Rainbow Street in Jabal Amman, Amman (`+962 70 000 0000`, unassigned TRC prefix `070` reserved so no real subscriber is disturbed). They specialize in private and small-group desert, heritage, and Red Sea journeys led by licensed Ministry of Tourism guides and local Bedouin hosts.
+- **Client Persona:** **Rimalia (رمالية)** — a fictional boutique inbound & domestic travel studio based on Rainbow Street in Jabal Amman, Amman (`+962 70 000 0000`, unassigned TRC prefix `070` reserved so no real subscriber is disturbed). They specialize in private and small-group desert, heritage, and Red Sea journeys led by licensed Ministry of Tourism guides and local Bedouin hosts.
 - **Target Audience:**
   1. **International & regional travelers** planning a curated 2-to-7-day trip across Jordan who want transparent JOD estimates and rapid WhatsApp planning.
   2. **Prospective web development clients & portfolio reviewers** evaluating bilingual Arabic/English RTL engineering, static Astro performance, GSAP scroll craft, and accessibility.
@@ -32,7 +32,7 @@ All content routes live cleanly under `/ar/...` and `/en/...` (`src/pages/[lang]
 5. **Package Detail (`/ar/packages/[slug]/`, `/en/packages/[slug]/`)**
    - Full itinerary breakdown (day-by-day route), included vs. excluded items, starting JOD price, pre-configured Tour Price Estimator anchored to the active package, and a one-click CTA passing the tour configuration to the Contact page or WhatsApp.
 6. **About (`/ar/about/`, `/en/about/`)**
-   - Darb Jordan's story, Jabal Amman headquarters, partnerships with Wadi Rum Bedouin camps and licensed guides, responsible travel principles, and believable fictional team bios.
+   - Rimalia's story, Jabal Amman headquarters, partnerships with Wadi Rum Bedouin camps and licensed guides, responsible travel principles, and believable fictional team bios.
 7. **Contact (`/ar/contact/`, `/en/contact/`)**
    - **Pre-filled WhatsApp Inquiry Builder:** Reads query parameters (`?package=...&travelers=...&tier=...&style=...&addons=...&estimate=...`) passed from Package Detail or the Estimator, populates the chosen tour, group size, accommodation level, optional travel date, and traveler name, renders a live preview of the bilingual inquiry message, and opens `https://wa.me/962700000000?text=...` (with a Demo Mode confirmation banner & local copy option).
    - Jabal Amman studio address, working hours (Sun–Thu), fictional `+962 70 000 0000` phone/WhatsApp links, and clear Demo Mode notice.

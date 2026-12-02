@@ -6,7 +6,7 @@ export const DEFAULT_LOCALE: Locale = 'ar';
 export const AGENCY_CONTACT = {
   whatsappDigits: '962700000000',
   phoneDisplay: '+962 70 000 0000',
-  email: 'hello@darb-jordan.example'
+  email: 'hello@rimalia.example'
 } as const;
 
 export interface UiDictionary {
@@ -217,23 +217,23 @@ export interface UiDictionary {
 export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
   ar: {
     meta: {
-      siteName: 'درب الأردن',
-      defaultTitle: 'درب الأردن | رحلات مختارة عبر البتراء ووادي رم والبحر الميت',
+      siteName: 'رمالية',
+      defaultTitle: 'رمالية | رحلات مختارة عبر البتراء ووادي رم والبحر الميت',
       defaultDescription:
         'استكشف الأردن برفقة أدلاء محليين: البتراء، وادي رم، البحر الميت، جرش، والعقبة مع حاسبة أسعار فورية بالدينار الأردني.',
-      homeTitle: 'درب الأردن | رحلات صحراوية وتراثية عبر المملكة',
+      homeTitle: 'رمالية | رحلات صحراوية وتراثية عبر المملكة',
       homeDescription:
         'رحلات خاصة وجماعية مصممة بعناية في الأردن عبر البتراء ووادي رم والبحر الميت وجرش والعقبة.',
-      destinationsTitle: 'الوجهات | درب الأردن',
+      destinationsTitle: 'الوجهات | رمالية',
       destinationsDescription:
         'تعرّف على خمس محطات رئيسية في الأردن: البتراء الوردية، صحراء وادي رم، البحر الميت، آثار جرش، وشعاب العقبة.',
-      packagesTitle: 'الباقات السياحية وحاسبة التكلفة | درب الأردن',
+      packagesTitle: 'الباقات السياحية وحاسبة التكلفة | رمالية',
       packagesDescription:
         'برامج سفر متكاملة في الأردن من يومين إلى سبعة أيام مع تقدير فوري للتكلفة بالدينار الأردني.',
-      aboutTitle: 'عن درب الأردن | قصتنا وشركاؤنا المحليون',
+      aboutTitle: 'عن رمالية | قصتنا وشركاؤنا المحليون',
       aboutDescription:
-        'تعرف على مكتب درب الأردن في جبل عمّان وشراكتنا مع الأدلاء المرخصين والمخيمات البدوية في الجنوب.',
-      contactTitle: 'تواصل معنا عبر واتساب | درب الأردن',
+        'تعرف على مكتب رمالية في جبل عمّان وشراكتنا مع الأدلاء المرخصين والمخيمات البدوية في الجنوب.',
+      contactTitle: 'تواصل معنا عبر واتساب | رمالية',
       contactDescription:
         'جهّز استفسار رحلتك إلى الأردن وأرسله مباشرة عبر واتساب مع تفاصيل الباقة والسعر التقديري.'
     },
@@ -415,8 +415,8 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
     about: {
       pageTitle: 'فريق محلي يرسم الطريق على مهل',
       pageLead:
-        'تأسس درب الأردن في جبل عمّان ليجمع بين دقة التنظيم ودفء الضيافة الأردنية دون قوالب جماعية مستعجلة.',
-      storyHeading: 'لماذا أنشأنا درب الأردن؟',
+        'تأسست رمالية في جبل عمّان لتجمع بين دقة التنظيم ودفء الضيافة الأردنية دون قوالب جماعية مستعجلة.',
+      storyHeading: 'لماذا أنشأنا رمالية؟',
       storyParagraphs: [
         'كثيراً ما تُختصر زيارة الأردن في سباق سريع بين الحافلات لالتقاط صورة سريعة عند الخزنة ثم المغادرة. أردنا أن نصمم مسارات تمنح الزائر صباحاً هادئاً في السيق قبل الزحام، وأمسية على الشاي البدوي في وادي رم، ووقتاً كافياً لفهم تاريخ جرش ومأدبا.',
         'ننسق كل رحلة مباشرة مع سائقين مرخصين وأدلاء يتقنون العربية والإنجليزية وعائلات تدير مخيمات مستدامة في الديسة ووادي موسى.'
@@ -427,7 +427,7 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
           name: 'طارق المحيسن',
           role: 'مؤسس ومصمم المسارات — جبل عمّان',
           region: 'عمّان والمملكة',
-          bio: 'عمل ١٢ عاماً في الإرشاد التراثي قبل أن يؤسس مكتب درب الأردن في شارع الرينبو.'
+          bio: 'عمل ١٢ عاماً في الإرشاد التراثي قبل أن يؤسس مكتب رمالية في شارع الرينبو.'
         },
         {
           name: 'سلمى الحديدي',
@@ -503,7 +503,7 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
       exploreHeading: 'تصفح',
       regionsHeading: 'أبرز المحطات',
       contactHeading: 'تواصل مباشر',
-      copyright: '© ٢٠٢٦ درب الأردن — نموذج بورتفوليو تجريبي',
+      copyright: '© ٢٠٢٦ رمالية — نموذج بورتفوليو تجريبي',
       madeBy: 'صُنع بواسطة حيدروف',
       nativeReviewNote: 'ملاحظة: النصوص العربية معدة للعرض وتخضع لمراجعة لغوية نهائية.'
     },
@@ -517,23 +517,23 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
   },
   en: {
     meta: {
-      siteName: 'Darb Jordan',
-      defaultTitle: 'Darb Jordan | Curated Journeys Across Petra, Wadi Rum & Jordan',
+      siteName: 'Rimalia',
+      defaultTitle: 'Rimalia | Curated Journeys Across Petra, Wadi Rum & Jordan',
       defaultDescription:
         'Explore Petra, Wadi Rum, the Dead Sea, Jerash, and Aqaba with licensed Jordanian guides and a live JOD trip price estimator.',
-      homeTitle: 'Darb Jordan | Cinematic Desert & Heritage Expeditions',
+      homeTitle: 'Rimalia | Cinematic Desert & Heritage Expeditions',
       homeDescription:
         'Unrushed private and small-group journeys across Jordan from Jerash and the Dead Sea to Petra, Wadi Rum, and Aqaba.',
-      destinationsTitle: 'Destinations | Darb Jordan',
+      destinationsTitle: 'Destinations | Rimalia',
       destinationsDescription:
         'Discover Jordan’s five signature landscapes: Petra, Wadi Rum, the Dead Sea, Jerash, and the Gulf of Aqaba.',
-      packagesTitle: 'Tour Packages & Price Estimator | Darb Jordan',
+      packagesTitle: 'Tour Packages & Price Estimator | Rimalia',
       packagesDescription:
         'Curated 2-to-7-day Jordan itineraries with transparent JOD estimation and direct WhatsApp trip planning.',
-      aboutTitle: 'About Darb Jordan | Local Guides & Jabal Amman Studio',
+      aboutTitle: 'About Rimalia | Local Guides & Jabal Amman Studio',
       aboutDescription:
         'Meet our fictional Jabal Amman travel studio and the local Bedouin hosts and guides shaping our routes.',
-      contactTitle: 'Contact & WhatsApp Inquiry | Darb Jordan',
+      contactTitle: 'Contact & WhatsApp Inquiry | Rimalia',
       contactDescription:
         'Review your pre-filled tour selection and launch an instant WhatsApp inquiry with estimated JOD pricing.'
     },
@@ -727,8 +727,8 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
     about: {
       pageTitle: 'Local planners who travel at desert pace',
       pageLead:
-        'Based in Jabal Amman, Darb Jordan pairs licensed historians, mountain trail guides, and Wadi Rum hosts around unhurried logistics.',
-      storyHeading: 'Why we built Darb Jordan',
+        'Based in Jabal Amman, Rimalia pairs licensed historians, mountain trail guides, and Wadi Rum hosts around unhurried logistics.',
+      storyHeading: 'Why we built Rimalia',
       storyParagraphs: [
         'Too many Jordan itineraries rush guests down the Siq at noon and straight back onto a highway coach. We design routes around golden-hour stillness: entering Petra early, sharing cardamom tea over ember fires in Wadi Rum, and lingering at Jerash’s stone colonnades.',
         'Every departure is coordinated locally in Amman with Tourism Ministry–certified guides and family-owned camps across Wadi Musa and Disah.'
@@ -816,7 +816,7 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
       exploreHeading: 'Explore',
       regionsHeading: 'Destinations',
       contactHeading: 'Direct desk',
-      copyright: '© 2026 Darb Jordan — Portfolio Demonstration',
+      copyright: '© 2026 Rimalia — Portfolio Demonstration',
       madeBy: 'Made by hayderov',
       nativeReviewNote:
         'Note: Arabic copy is drafted for demo purposes and flagged for native review.'

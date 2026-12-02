@@ -20,7 +20,7 @@ const dir = getDir(locale);
 const pageTitle = title ?? ui.meta.defaultTitle;
 const pageDescription = description ?? ui.meta.defaultDescription;
 
-const siteBase = Astro.site ?? new URL('https://darb-jordan.pages.dev');
+const siteBase = Astro.site ?? new URL('https://rimalia.pages.dev');
 const currentPath = Astro.url.pathname;
 const canonicalUrl = new URL(currentPath, siteBase).toString();
 const arUrl = new URL(switchLocalePath(currentPath, 'ar'), siteBase).toString();

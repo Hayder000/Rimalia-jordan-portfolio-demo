@@ -74,7 +74,7 @@ interface TourPriceEstimatorProps {
   initialPackageSlug?: string;
 }
 
-const STORAGE_KEY = 'darb-jordan-estimator-v1';
+const STORAGE_KEY = 'rimalia-estimator-v1';
 
 export function TourPriceEstimator({
   locale,

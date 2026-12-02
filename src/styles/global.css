@@ -22,7 +22,7 @@
   navigation: auto;
 }
 
-@keyframes darb-hero-rise {
+@keyframes rimalia-hero-rise {
   from {
     transform: translate3d(0, 18px, 0);
   }
@@ -31,7 +31,7 @@
   }
 }
 
-@keyframes darb-hero-pan {
+@keyframes rimalia-hero-pan {
   from {
     transform: scale(1.06);
   }
@@ -117,15 +117,15 @@
 }
 
 .hero-enter {
-  animation: darb-hero-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rimalia-hero-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-enter-delayed {
-  animation: darb-hero-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  animation: rimalia-hero-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 
 .hero-media-settle {
-  animation: darb-hero-pan 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rimalia-hero-pan 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .mobile-drawer-panel {
