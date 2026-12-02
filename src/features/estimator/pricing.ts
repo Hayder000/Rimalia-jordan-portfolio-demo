@@ -44,13 +44,13 @@ export interface PriceBreakdown {
   perTravelerJod: number;
 }
 
-const TIER_MULTIPLIER: Record<AccommodationTier, number> = {
+export const TIER_MULTIPLIER: Record<AccommodationTier, number> = {
   heritage: 1,
   boutique: 1.35,
   luxury: 1.85
 };
 
-const PRIVATE_GUIDE_DAILY_JOD = 45;
+export const PRIVATE_GUIDE_DAILY_JOD = 45;
 
 export const ADDON_RATES: Record<AddonId, { amountJod: number; mode: 'booking' | 'person' }> = {
   airportTransfer: { amountJod: 45, mode: 'booking' },
@@ -59,8 +59,15 @@ export const ADDON_RATES: Record<AddonId, { amountJod: number; mode: 'booking' |
   aqabaSnorkel: { amountJod: 40, mode: 'person' }
 };
 
-function roundFils(value: number): number {
+export function roundFils(value: number): number {
   return Math.round(value * 1000) / 1000;
+}
+
+export function getGroupDiscountPercent(travelers: number): number {
+  const safeTravelers = clampTravelers(travelers);
+  if (safeTravelers >= 8) return 10;
+  if (safeTravelers >= 4) return 5;
+  return 0;
 }
 
 export function clampTravelers(count: number): number {
@@ -73,7 +80,7 @@ export function calculateEstimate(
   input: Omit<EstimatorInput, 'packageSlug'>
 ): PriceBreakdown {
   const travelers = clampTravelers(input.travelers);
-  const groupFactor = travelers >= 8 ? 0.9 : travelers >= 4 ? 0.95 : 1;
+  const groupFactor = 1 - getGroupDiscountPercent(travelers) / 100;
   const perPersonPackage = pkg.startingPriceJod * TIER_MULTIPLIER[input.tier] * groupFactor;
   const baseSubtotalJod = roundFils(perPersonPackage * travelers);
 

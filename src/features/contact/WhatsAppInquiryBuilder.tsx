@@ -1,13 +1,18 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from 'react';
 import type { Locale } from '@/i18n/ui';
 import { buildWhatsAppUrl, formatInteger, formatJod, getUi } from '@/i18n/utils';
+import { CustomSelect } from '@/features/ui/CustomSelect';
+import { FutureDatePicker, isValidFutureDate } from '@/features/ui/FutureDatePicker';
 import {
   ACCOMMODATION_TIERS,
   ADDON_IDS,
   GUIDE_STYLES,
+  PRIVATE_GUIDE_DAILY_JOD,
+  TIER_MULTIPLIER,
   calculateEstimate,
   clampTravelers,
   composeInquiryMessage,
+  roundFils,
   type AccommodationTier,
   type AddonId,
   type EstimatorPackageOption,
@@ -19,6 +24,11 @@ interface WhatsAppInquiryBuilderProps {
   packages: EstimatorPackageOption[];
 }
 
+interface InquiryErrors {
+  guestName?: string;
+  travelDate?: string;
+}
+
 export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuilderProps) {
   const ui = getUi(locale);
   const nameId = useId();
@@ -28,6 +38,9 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
   const tierId = useId();
   const styleId = useId();
   const notesId = useId();
+
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const dateTriggerRef = useRef<HTMLButtonElement>(null);
 
   const defaultPkg = packages[0];
 
@@ -41,6 +54,7 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
   const [travelDate, setTravelDate] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+  const [errors, setErrors] = useState<InquiryErrors>({});
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -79,6 +93,11 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
         setOverrideEstimate(parsed);
       }
     }
+
+    const paramDate = params.get('date');
+    if (paramDate && isValidFutureDate(paramDate)) {
+      setTravelDate(paramDate);
+    }
   }, [packages]);
 
   const activePackage = useMemo(
@@ -92,6 +111,47 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
   }, [activePackage, travelers, tier, style, addons]);
 
   const displayEstimate = overrideEstimate ?? computedEstimate;
+
+  const packageOptions = useMemo(
+    () =>
+      packages.map((item) => ({
+        value: item.slug,
+        label: `${item.title} (${formatInteger(item.days, locale)} ${ui.packages.daysUnit})`,
+        hint: formatJod(item.startingPriceJod, locale)
+      })),
+    [locale, packages, ui.packages.daysUnit]
+  );
+
+  const tierOptions = useMemo(() => {
+    const baseRate = activePackage?.startingPriceJod ?? 0;
+    return ACCOMMODATION_TIERS.map((tierOption) => {
+      const multiplier = TIER_MULTIPLIER[tierOption];
+      const upliftPercent = Math.round((multiplier - 1) * 100);
+      const tierPerPersonJod = roundFils(baseRate * multiplier);
+      const deltaJod = roundFils(tierPerPersonJod - baseRate);
+      return {
+        value: tierOption,
+        label: ui.estimator.tiers[tierOption].label,
+        hint:
+          upliftPercent === 0
+            ? `${ui.estimator.baseRateTag} · ${formatJod(tierPerPersonJod, locale)}`
+            : `+${formatInteger(upliftPercent, locale)}% (+${formatJod(deltaJod, locale)}/${ui.estimator.perPersonUnit})`
+      };
+    });
+  }, [activePackage, locale, ui.estimator]);
+
+  const styleOptions = useMemo(() => {
+    const days = activePackage?.days ?? 1;
+    const privateTotalJod = roundFils(PRIVATE_GUIDE_DAILY_JOD * days);
+    return GUIDE_STYLES.map((styleOption) => ({
+      value: styleOption,
+      label: ui.estimator.styles[styleOption].label,
+      hint:
+        styleOption === 'shared'
+          ? `${ui.estimator.includedLabel} (${formatJod(0, locale)})`
+          : `+${formatJod(PRIVATE_GUIDE_DAILY_JOD, locale)}/${ui.estimator.perDayUnit} (+${formatJod(privateTotalJod, locale)})`
+    }));
+  }, [activePackage, locale, ui.estimator]);
 
   const messageText = useMemo(() => {
     if (!activePackage) return '';
@@ -122,7 +182,40 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
 
   const whatsappHref = useMemo(() => buildWhatsAppUrl(messageText), [messageText]);
 
+  const validateFields = (): boolean => {
+    const nextErrors: InquiryErrors = {};
+    if (!guestName.trim()) {
+      nextErrors.guestName = ui.contact.nameRequiredError;
+    }
+    if (travelDate && !isValidFutureDate(travelDate)) {
+      nextErrors.travelDate = ui.contact.datePastError;
+    }
+
+    if (nextErrors.guestName || nextErrors.travelDate) {
+      setErrors(nextErrors);
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const target = nextErrors.guestName ? nameInputRef.current : dateTriggerRef.current;
+      if (target) {
+        target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+        target.focus({ preventScroll: true });
+      }
+      return false;
+    }
+
+    setErrors({});
+    return true;
+  };
+
+  const handleWhatsAppClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!validateFields()) {
+      event.preventDefault();
+    }
+  };
+
   const handleCopy = async () => {
+    if (!validateFields()) return;
     try {
       await navigator.clipboard.writeText(messageText);
       setCopied(true);
@@ -134,6 +227,8 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
 
   if (!activePackage) return null;
 
+  const hasValidationErrors = Boolean(errors.guestName || errors.travelDate);
+
   return (
     <div className="grid gap-8 lg:grid-cols-12">
       <div className="surface-light border-obsidian/15 bg-sandstone/45 text-obsidian rounded-2xl border p-6 sm:p-8 lg:col-span-7">
@@ -144,53 +239,130 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
           {ui.demo.contactNote}
         </p>
 
+        {hasValidationErrors && (
+          <p
+            role="alert"
+            data-testid="contact-validation-banner"
+            className="mt-4 rounded-lg border border-red-700/40 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800"
+          >
+            {ui.contact.validationBanner}
+          </p>
+        )}
+
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor={nameId} className="text-obsidian block text-sm font-semibold">
-              {ui.contact.nameLabel}
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor={nameId} className="text-obsidian block text-sm font-semibold">
+                {ui.contact.nameLabel}{' '}
+                <span aria-hidden="true" className="text-red-800">
+                  *
+                </span>
+              </label>
+              <span className="text-xs font-semibold text-red-800">{ui.contact.requiredBadge}</span>
+            </div>
             <input
+              ref={nameInputRef}
               id={nameId}
               type="text"
+              required
+              aria-required="true"
+              aria-invalid={errors.guestName ? true : undefined}
+              aria-describedby={errors.guestName ? `${nameId}-error` : undefined}
               value={guestName}
-              onChange={(event) => setGuestName(event.target.value)}
+              onChange={(event) => {
+                const nextValue = event.target.value;
+                setGuestName(nextValue);
+                if (errors.guestName && nextValue.trim()) {
+                  setErrors((prev) => ({ ...prev, guestName: undefined }));
+                }
+              }}
               placeholder={ui.contact.namePlaceholder}
-              className="border-obsidian/25 bg-chalk text-obsidian placeholder:text-ink-muted/65 mt-2 block min-h-12 w-full rounded-md border px-3.5 py-2.5 text-sm"
+              className={`bg-chalk text-obsidian placeholder:text-ink-muted/65 mt-2 block min-h-12 w-full rounded-lg border px-3.5 py-2.5 text-sm transition-[border-color,box-shadow] duration-200 focus:outline-none ${
+                errors.guestName
+                  ? 'border-red-700 ring-2 ring-red-700/25'
+                  : 'border-obsidian/25 focus-visible:border-ochre focus-visible:ring-ochre/25 focus-visible:ring-2'
+              }`}
             />
+            {errors.guestName && (
+              <p
+                id={`${nameId}-error`}
+                data-testid="name-error"
+                role="alert"
+                className="mt-1.5 text-xs font-semibold text-red-800"
+              >
+                {errors.guestName}
+              </p>
+            )}
           </div>
 
           <div>
-            <label htmlFor={dateId} className="text-obsidian block text-sm font-semibold">
-              {ui.contact.dateLabel}
-            </label>
-            <input
+            <div className="flex items-center justify-between gap-2">
+              <label
+                id={`${dateId}-label`}
+                htmlFor={dateId}
+                className="text-obsidian block text-sm font-semibold"
+              >
+                {ui.contact.dateLabel}
+              </label>
+              <span className="text-ink-muted text-xs">{ui.contact.optionalBadge}</span>
+            </div>
+            <FutureDatePicker
               id={dateId}
-              type="date"
+              labelId={`${dateId}-label`}
+              locale={locale}
               value={travelDate}
-              onChange={(event) => setTravelDate(event.target.value)}
-              className="border-obsidian/25 bg-chalk text-obsidian mt-2 block min-h-12 w-full rounded-md border px-3.5 py-2.5 text-sm"
+              onChange={(nextIso) => {
+                setTravelDate(nextIso);
+                if (errors.travelDate && (!nextIso || isValidFutureDate(nextIso))) {
+                  setErrors((prev) => ({ ...prev, travelDate: undefined }));
+                }
+              }}
+              placeholder={ui.contact.datePlaceholder}
+              prevMonthLabel={ui.contact.datePrevMonth}
+              nextMonthLabel={ui.contact.dateNextMonth}
+              clearLabel={ui.contact.dateClearLabel}
+              yearLabel={ui.contact.dateYearLabel}
+              monthLabel={ui.contact.dateMonthLabel}
+              invalid={Boolean(errors.travelDate)}
+              describedBy={errors.travelDate ? `${dateId}-error` : `${dateId}-hint`}
+              triggerRef={dateTriggerRef}
+              className="mt-2"
             />
+            {errors.travelDate ? (
+              <p
+                id={`${dateId}-error`}
+                data-testid="date-error"
+                role="alert"
+                className="mt-1.5 text-xs font-semibold text-red-800"
+              >
+                {errors.travelDate}
+              </p>
+            ) : (
+              <p id={`${dateId}-hint`} className="text-ink-muted mt-1.5 text-xs">
+                {ui.contact.dateFutureHint}
+              </p>
+            )}
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor={packageId} className="text-obsidian block text-sm font-semibold">
+            <label
+              id={`${packageId}-label`}
+              htmlFor={packageId}
+              className="text-obsidian block text-sm font-semibold"
+            >
               {ui.contact.packageLabel}
             </label>
-            <select
+            <CustomSelect
               id={packageId}
+              labelId={`${packageId}-label`}
               value={activePackage.slug}
-              onChange={(event) => {
-                setPackageSlug(event.target.value);
+              options={packageOptions}
+              onChange={(nextSlug) => {
+                setPackageSlug(nextSlug);
                 setOverrideEstimate(null);
               }}
-              className="border-obsidian/25 bg-chalk text-obsidian mt-2 block min-h-12 w-full rounded-md border px-3.5 py-2.5 text-sm font-medium"
-            >
-              {packages.map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {item.title} ({formatInteger(item.days, locale)} {ui.packages.daysUnit})
-                </option>
-              ))}
-            </select>
+              className="mt-2"
+            />
           </div>
 
           <div>
@@ -207,57 +379,57 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
                 setTravelers(clampTravelers(Number(event.target.value)));
                 setOverrideEstimate(null);
               }}
-              className="border-obsidian/25 bg-chalk text-obsidian mt-2 block min-h-12 w-full rounded-md border px-3.5 py-2.5 text-sm tabular-nums"
+              className="border-obsidian/25 bg-chalk text-obsidian focus-visible:border-ochre focus-visible:ring-ochre/25 mt-2 block min-h-12 w-full rounded-lg border px-3.5 py-2.5 text-sm tabular-nums transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2"
             />
           </div>
 
           <div>
-            <label htmlFor={tierId} className="text-obsidian block text-sm font-semibold">
+            <label
+              id={`${tierId}-label`}
+              htmlFor={tierId}
+              className="text-obsidian block text-sm font-semibold"
+            >
               {ui.contact.tierLabel}
             </label>
-            <select
+            <CustomSelect
               id={tierId}
+              labelId={`${tierId}-label`}
               value={tier}
-              onChange={(event) => {
-                setTier(event.target.value as AccommodationTier);
+              options={tierOptions}
+              onChange={(nextTier) => {
+                setTier(nextTier);
                 setOverrideEstimate(null);
               }}
-              className="border-obsidian/25 bg-chalk text-obsidian mt-2 block min-h-12 w-full rounded-md border px-3.5 py-2.5 text-sm"
-            >
-              {ACCOMMODATION_TIERS.map((tierOption) => (
-                <option key={tierOption} value={tierOption}>
-                  {ui.estimator.tiers[tierOption].label}
-                </option>
-              ))}
-            </select>
+              className="mt-2"
+            />
           </div>
 
           <div>
-            <label htmlFor={styleId} className="text-obsidian block text-sm font-semibold">
+            <label
+              id={`${styleId}-label`}
+              htmlFor={styleId}
+              className="text-obsidian block text-sm font-semibold"
+            >
               {ui.contact.styleLabel}
             </label>
-            <select
+            <CustomSelect
               id={styleId}
+              labelId={`${styleId}-label`}
               value={style}
-              onChange={(event) => {
-                setStyle(event.target.value as GuideStyle);
+              options={styleOptions}
+              onChange={(nextStyle) => {
+                setStyle(nextStyle);
                 setOverrideEstimate(null);
               }}
-              className="border-obsidian/25 bg-chalk text-obsidian mt-2 block min-h-12 w-full rounded-md border px-3.5 py-2.5 text-sm"
-            >
-              {GUIDE_STYLES.map((styleOption) => (
-                <option key={styleOption} value={styleOption}>
-                  {ui.estimator.styles[styleOption].label}
-                </option>
-              ))}
-            </select>
+              className="mt-2"
+            />
           </div>
 
           <div>
             <span className="text-obsidian block text-sm font-semibold">
               {ui.contact.estimateLabel}
             </span>
-            <p className="border-obsidian/15 bg-dune text-obsidian mt-2 flex min-h-12 items-center rounded-md border px-3.5 py-2.5 text-sm font-semibold tabular-nums">
+            <p className="border-obsidian/15 bg-dune text-obsidian mt-2 flex min-h-12 items-center rounded-lg border px-3.5 py-2.5 text-sm font-semibold tabular-nums">
               <bdi dir="ltr">{formatJod(displayEstimate, locale)}</bdi>
             </p>
           </div>
@@ -272,7 +444,7 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder={ui.contact.notesPlaceholder}
-              className="border-obsidian/25 bg-chalk text-obsidian placeholder:text-ink-muted/65 mt-2 block w-full rounded-md border px-3.5 py-2.5 text-sm"
+              className="border-obsidian/25 bg-chalk text-obsidian placeholder:text-ink-muted/65 focus-visible:border-ochre focus-visible:ring-ochre/25 mt-2 block w-full rounded-lg border px-3.5 py-2.5 text-sm transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2"
             />
           </div>
         </div>
@@ -295,6 +467,7 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
           <a
             data-testid="contact-whatsapp-link"
             href={whatsappHref}
+            onClick={handleWhatsAppClick}
             target="_blank"
             rel="noopener noreferrer"
             className="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-12 w-full items-center justify-center rounded-md px-5 py-3 text-sm font-semibold transition-colors"

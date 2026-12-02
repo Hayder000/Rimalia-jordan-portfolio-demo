@@ -133,6 +133,15 @@ export interface UiDictionary {
     estimatedTotalLabel: string;
     perTravelerLabel: string;
     durationLabel: string;
+    baseStayLabel: string;
+    privateGuideLabel: string;
+    addonsTotalLabel: string;
+    groupDiscountLabel: string;
+    includedLabel: string;
+    perPersonUnit: string;
+    perDayUnit: string;
+    perGroupUnit: string;
+    baseRateTag: string;
     whatsappCta: string;
     contactCta: string;
     resetCta: string;
@@ -152,9 +161,21 @@ export interface UiDictionary {
     pageTitle: string;
     pageLead: string;
     builderHeading: string;
+    requiredBadge: string;
+    optionalBadge: string;
     nameLabel: string;
     namePlaceholder: string;
+    nameRequiredError: string;
     dateLabel: string;
+    datePlaceholder: string;
+    dateFutureHint: string;
+    datePastError: string;
+    dateClearLabel: string;
+    datePrevMonth: string;
+    dateNextMonth: string;
+    dateYearLabel: string;
+    dateMonthLabel: string;
+    validationBanner: string;
     packageLabel: string;
     travelersLabel: string;
     tierLabel: string;
@@ -377,6 +398,15 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
       estimatedTotalLabel: 'التكلفة التقديرية الإجمالية',
       perTravelerLabel: 'المعدل التقديري للفرد',
       durationLabel: 'المدة',
+      baseStayLabel: 'الإقامة والمسار الأساسي',
+      privateGuideLabel: 'إضافة السيارة الخاصة والدليل',
+      addonsTotalLabel: 'الإضافات المختارة',
+      groupDiscountLabel: 'خصم المجموعة المطبق',
+      includedLabel: 'مشمول',
+      perPersonUnit: 'للشخص',
+      perDayUnit: 'لليوم',
+      perGroupUnit: 'للمجموعة',
+      baseRateTag: 'السعر الأساسي (×١)',
       whatsappCta: 'أرسل التقدير عبر واتساب',
       contactCta: 'متابعة وتعديل الرسالة',
       resetCta: 'إعادة ضبط الخيارات',
@@ -433,9 +463,21 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
       pageLead:
         'استعرض الرسالة الجاهزة بالأسفل — إذا أتيت من صفحة باقة أو الحاسبة فستجد اختيارك والتقدير مضافين تلقائياً.',
       builderHeading: 'منشئ استفسار واتساب المعبأ مسبقاً',
+      requiredBadge: 'مطلوب',
+      optionalBadge: 'اختياري',
       nameLabel: 'الاسم الكريم',
       namePlaceholder: 'مثال: ليلى خوري',
-      dateLabel: 'تاريخ السفر المقترح (اختياري)',
+      nameRequiredError: 'يرجى إدخال اسمك لإرفاقه في طلب الرحلة.',
+      dateLabel: 'تاريخ السفر المقترح',
+      datePlaceholder: 'اختر تاريخاً مستقبلياً',
+      dateFutureHint: 'الحجوزات متاحة للتواريخ المستقبلية فقط (بدءاً من الغد).',
+      datePastError: 'يرجى اختيار تاريخ سفر في المستقبل.',
+      dateClearLabel: 'مسح التاريخ',
+      datePrevMonth: 'الشهر السابق',
+      dateNextMonth: 'الشهر التالي',
+      dateYearLabel: 'السنة',
+      dateMonthLabel: 'الشهر',
+      validationBanner: 'يرجى استكمال الحقول المميزة قبل إرسال الطلب.',
       packageLabel: 'الباقة المختارة',
       travelersLabel: 'عدد المسافرين',
       tierLabel: 'مستوى الإقامة',
@@ -668,6 +710,15 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
       estimatedTotalLabel: 'Estimated group total',
       perTravelerLabel: 'Estimated per traveler',
       durationLabel: 'Duration',
+      baseStayLabel: 'Stays & core route',
+      privateGuideLabel: 'Private 4x4 & guide',
+      addonsTotalLabel: 'Selected add-ons',
+      groupDiscountLabel: 'Group discount applied',
+      includedLabel: 'Included',
+      perPersonUnit: 'person',
+      perDayUnit: 'day',
+      perGroupUnit: 'group',
+      baseRateTag: 'Base rate (1.0x)',
       whatsappCta: 'Send estimate on WhatsApp',
       contactCta: 'Continue to Contact page',
       resetCta: 'Reset options',
@@ -724,9 +775,21 @@ export const UI_DICTIONARY: Record<Locale, UiDictionary> = {
       pageLead:
         'Review or fine-tune your inquiry below. Package selections and JOD estimates carry over automatically from the estimator.',
       builderHeading: 'Pre-filled WhatsApp inquiry',
+      requiredBadge: 'Required',
+      optionalBadge: 'Optional',
       nameLabel: 'Your name',
       namePlaceholder: 'e.g. Layla Khoury',
-      dateLabel: 'Preferred arrival date (optional)',
+      nameRequiredError: 'Please enter your name before sending or copying the inquiry.',
+      dateLabel: 'Preferred arrival date',
+      datePlaceholder: 'Select a future arrival date',
+      dateFutureHint: 'Bookings can only be scheduled for future dates (tomorrow onward).',
+      datePastError: 'Please choose a future travel date.',
+      dateClearLabel: 'Clear date',
+      datePrevMonth: 'Previous month',
+      dateNextMonth: 'Next month',
+      dateYearLabel: 'Year',
+      dateMonthLabel: 'Month',
+      validationBanner: 'Please fix the highlighted field before continuing.',
       packageLabel: 'Selected tour package',
       travelersLabel: 'Travelers',
       tierLabel: 'Accommodation tier',

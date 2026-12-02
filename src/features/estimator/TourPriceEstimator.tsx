@@ -1,15 +1,20 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Locale } from '@/i18n/ui';
 import { formatInteger, formatJod, getUi } from '@/i18n/utils';
+import { CustomSelect } from '@/features/ui/CustomSelect';
 import {
   ACCOMMODATION_TIERS,
   ADDON_IDS,
   ADDON_RATES,
   GUIDE_STYLES,
+  PRIVATE_GUIDE_DAILY_JOD,
+  TIER_MULTIPLIER,
   buildContactPrefillUrl,
   buildInquiryWhatsAppHref,
   calculateEstimate,
   clampTravelers,
+  getGroupDiscountPercent,
+  roundFils,
   type AccommodationTier,
   type AddonId,
   type EstimatorPackageOption,
@@ -183,6 +188,17 @@ export function TourPriceEstimator({
 
   if (!activePackage) return null;
 
+  const discountPercent = getGroupDiscountPercent(travelers);
+  const packageOptions = useMemo(
+    () =>
+      packages.map((item) => ({
+        value: item.slug,
+        label: `${item.title} (${formatInteger(item.days, locale)} ${ui.packages.daysUnit})`,
+        hint: formatJod(item.startingPriceJod, locale)
+      })),
+    [locale, packages, ui.packages.daysUnit]
+  );
+
   const contactHref = buildContactPrefillUrl(
     locale,
     { packageSlug: activePackage.slug, travelers, tier, style, addons },
@@ -230,29 +246,28 @@ export function TourPriceEstimator({
         <div className="space-y-7 lg:col-span-7">
           <div className="grid gap-5 sm:grid-cols-12">
             <div className="sm:col-span-8">
-              <label htmlFor={selectId} className="text-obsidian block text-sm font-semibold">
+              <label
+                id={`${selectId}-label`}
+                htmlFor={selectId}
+                className="text-obsidian block text-sm font-semibold"
+              >
                 {ui.estimator.packageLabel}
               </label>
-              <select
+              <CustomSelect
                 id={selectId}
+                labelId={`${selectId}-label`}
                 value={activePackage.slug}
-                onChange={(event) => setPackageSlug(event.target.value)}
-                className="border-obsidian/25 bg-chalk text-obsidian mt-2 block min-h-12 w-full rounded-md border px-3.5 py-2.5 text-sm font-medium"
-              >
-                {packages.map((item) => (
-                  <option key={item.slug} value={item.slug}>
-                    {item.title} ({formatInteger(item.days, locale)} {ui.packages.daysUnit}) —{' '}
-                    {formatJod(item.startingPriceJod, locale)}
-                  </option>
-                ))}
-              </select>
+                options={packageOptions}
+                onChange={setPackageSlug}
+                className="mt-2"
+              />
             </div>
 
             <div className="sm:col-span-4">
               <span className="text-obsidian block text-sm font-semibold">
                 {ui.estimator.travelersLabel}
               </span>
-              <div className="border-obsidian/25 bg-chalk mt-2 flex min-h-12 items-center justify-between rounded-md border px-2">
+              <div className="border-obsidian/25 bg-chalk mt-2 flex min-h-12 items-center justify-between rounded-lg border px-2">
                 <button
                   type="button"
                   aria-label={ui.estimator.decreaseTravelers}
@@ -290,10 +305,17 @@ export function TourPriceEstimator({
                 const isSelected = tier === tierOption;
                 const copy = ui.estimator.tiers[tierOption];
                 const inputId = `${baseId}-tier-${tierOption}`;
+                const multiplier = TIER_MULTIPLIER[tierOption];
+                const tierPerPersonJod = roundFils(activePackage.startingPriceJod * multiplier);
+                const upliftPercent = Math.round((multiplier - 1) * 100);
+                const deltaPerPersonJod = roundFils(
+                  tierPerPersonJod - activePackage.startingPriceJod
+                );
                 return (
                   <div
                     key={tierOption}
-                    className={`relative flex min-h-12 items-start gap-2.5 rounded-lg border p-3.5 transition-colors ${
+                    data-testid={`tier-card-${tierOption}`}
+                    className={`relative flex min-h-12 items-start gap-2.5 rounded-lg border p-3.5 transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.99] ${
                       isSelected
                         ? 'border-ochre bg-ochre/10 ring-ochre ring-1'
                         : 'border-obsidian/15 bg-chalk/75 hover:border-obsidian/35'
@@ -310,12 +332,27 @@ export function TourPriceEstimator({
                     />
                     <label
                       htmlFor={inputId}
-                      className="block cursor-pointer after:absolute after:inset-0"
+                      className="block w-full cursor-pointer after:absolute after:inset-0"
                     >
                       <span className="text-obsidian block text-sm font-semibold">
                         {copy.label}
                       </span>
-                      <span className="text-ink-muted mt-1 block text-xs leading-relaxed">
+                      <span className="bg-ochre/10 text-ochre mt-1.5 inline-flex flex-wrap items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold tabular-nums">
+                        {upliftPercent === 0 ? (
+                          <span>
+                            {ui.estimator.baseRateTag} ·{' '}
+                            <bdi dir="ltr">{formatJod(tierPerPersonJod, locale)}</bdi> /{' '}
+                            {ui.estimator.perPersonUnit}
+                          </span>
+                        ) : (
+                          <span>
+                            <bdi dir="ltr">+{formatInteger(upliftPercent, locale)}%</bdi> (
+                            <bdi dir="ltr">+{formatJod(deltaPerPersonJod, locale)}</bdi> /{' '}
+                            {ui.estimator.perPersonUnit})
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-ink-muted mt-1.5 block text-xs leading-relaxed">
                         {copy.detail}
                       </span>
                     </label>
@@ -334,10 +371,12 @@ export function TourPriceEstimator({
                 const isSelected = style === styleOption;
                 const copy = ui.estimator.styles[styleOption];
                 const inputId = `${baseId}-style-${styleOption}`;
+                const privateTotalJod = roundFils(PRIVATE_GUIDE_DAILY_JOD * activePackage.days);
                 return (
                   <div
                     key={styleOption}
-                    className={`relative flex min-h-12 items-start gap-2.5 rounded-lg border p-3.5 transition-colors ${
+                    data-testid={`style-card-${styleOption}`}
+                    className={`relative flex min-h-12 items-start gap-2.5 rounded-lg border p-3.5 transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.99] ${
                       isSelected
                         ? 'border-ochre bg-ochre/10 ring-ochre ring-1'
                         : 'border-obsidian/15 bg-chalk/75 hover:border-obsidian/35'
@@ -354,12 +393,27 @@ export function TourPriceEstimator({
                     />
                     <label
                       htmlFor={inputId}
-                      className="block cursor-pointer after:absolute after:inset-0"
+                      className="block w-full cursor-pointer after:absolute after:inset-0"
                     >
                       <span className="text-obsidian block text-sm font-semibold">
                         {copy.label}
                       </span>
-                      <span className="text-ink-muted mt-1 block text-xs leading-relaxed">
+                      <span className="bg-ochre/10 text-ochre mt-1.5 inline-flex flex-wrap items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold tabular-nums">
+                        {styleOption === 'shared' ? (
+                          <span>
+                            {ui.estimator.includedLabel} (
+                            <bdi dir="ltr">{formatJod(0, locale)}</bdi>)
+                          </span>
+                        ) : (
+                          <span>
+                            <bdi dir="ltr">+{formatJod(PRIVATE_GUIDE_DAILY_JOD, locale)}</bdi> /{' '}
+                            {ui.estimator.perDayUnit} (
+                            <bdi dir="ltr">+{formatJod(privateTotalJod, locale)}</bdi> /{' '}
+                            {ui.estimator.perGroupUnit})
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-ink-muted mt-1.5 block text-xs leading-relaxed">
                         {copy.detail}
                       </span>
                     </label>
@@ -382,7 +436,7 @@ export function TourPriceEstimator({
                 return (
                   <div
                     key={addonId}
-                    className={`relative flex min-h-12 items-start gap-2.5 rounded-lg border p-3.5 transition-colors ${
+                    className={`relative flex min-h-12 items-start gap-2.5 rounded-lg border p-3.5 transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.99] ${
                       checked
                         ? 'border-ochre bg-ochre/10 ring-ochre ring-1'
                         : 'border-obsidian/15 bg-chalk/75 hover:border-obsidian/35'
@@ -425,7 +479,45 @@ export function TourPriceEstimator({
               {ui.packages.nightsUnit}
             </p>
 
-            <div className="border-chalk/12 mt-5 border-y py-5" aria-live="polite">
+            <dl
+              className="border-chalk/12 mt-5 space-y-2 border-t pt-4 text-xs sm:text-sm"
+              data-testid="estimator-breakdown"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-sandstone/85">{ui.estimator.baseStayLabel}</dt>
+                <dd className="text-chalk font-semibold tabular-nums">
+                  <bdi dir="ltr">{formatJod(breakdown.baseSubtotalJod, locale)}</bdi>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-sandstone/85">{ui.estimator.privateGuideLabel}</dt>
+                <dd className="text-chalk font-semibold tabular-nums">
+                  {breakdown.privateSupplementJod > 0 ? (
+                    <bdi dir="ltr">+{formatJod(breakdown.privateSupplementJod, locale)}</bdi>
+                  ) : (
+                    ui.estimator.includedLabel
+                  )}
+                </dd>
+              </div>
+              {breakdown.addonsTotalJod > 0 && (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-sandstone/85">{ui.estimator.addonsTotalLabel}</dt>
+                  <dd className="text-chalk font-semibold tabular-nums">
+                    <bdi dir="ltr">+{formatJod(breakdown.addonsTotalJod, locale)}</bdi>
+                  </dd>
+                </div>
+              )}
+              {discountPercent > 0 && (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-gold">{ui.estimator.groupDiscountLabel}</dt>
+                  <dd className="text-gold font-semibold tabular-nums">
+                    <bdi dir="ltr">−{formatInteger(discountPercent, locale)}%</bdi>
+                  </dd>
+                </div>
+              )}
+            </dl>
+
+            <div className="border-chalk/12 mt-4 border-y py-5" aria-live="polite">
               <p className="text-sandstone/80 text-xs">{ui.estimator.estimatedTotalLabel}</p>
               <p
                 data-testid="estimator-total"

@@ -54,6 +54,11 @@ test.describe('Darb Jordan bilingual smoke flows', () => {
     const estimator = page.locator('#estimator');
     await estimator.scrollIntoViewIfNeeded();
 
+    await expect(page.getByTestId('tier-card-heritage')).toContainText(/JOD/i);
+    await expect(page.getByTestId('tier-card-boutique')).toContainText('+35%');
+    await expect(page.getByTestId('style-card-private')).toContainText('+JOD 45');
+    await expect(page.getByTestId('estimator-breakdown')).toBeVisible();
+
     const totalLocator = page.getByTestId('estimator-total');
     await expect(totalLocator).toBeVisible();
     const initialTotal = await totalLocator.innerText();
@@ -72,13 +77,42 @@ test.describe('Darb Jordan bilingual smoke flows', () => {
     await expect(page).toHaveURL(/\/en\/contact\/\?package=southern-trilogy&travelers=4/);
 
     const nameInput = page.getByLabel('Your name');
+    await expect(nameInput).toHaveAttribute('required', '');
+    await page.getByTestId('contact-whatsapp-link').click();
+    await expect(page).toHaveURL(/\/en\/contact\/\?/);
+    await expect(nameInput).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('name-error')).toBeVisible();
+    await expect(nameInput).toBeFocused();
+
     await nameInput.fill('Layla Khoury');
+    await expect(page.getByTestId('name-error')).toBeHidden();
+
+    const todayIso = await page.evaluate(() => {
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    });
+    const nextYear = new Date().getFullYear() + 1;
+    const futureIso = `${nextYear}-05-15`;
+
+    await page.getByRole('button', { name: /Preferred arrival date/i }).click();
+    await expect(page.locator(`[data-date="${todayIso}"]`)).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Year', exact: true }).click();
+    await page.locator(`[data-year="${nextYear}"]`).click();
+    await page.getByRole('button', { name: 'Month', exact: true }).click();
+    await page.locator('[data-month="4"]').click();
+    await page.locator(`[data-date="${futureIso}"]`).click();
+
+    await page.getByRole('button', { name: /Accommodation tier/i }).click();
+    await page.getByRole('option', { name: /Luxury/i }).click();
 
     const preview = page.getByTestId('whatsapp-message-preview');
     await expect(preview).toContainText('Rose Rock & Red Sea Trilogy');
     await expect(preview).toContainText('Travelers: 4');
     await expect(preview).toContainText('Petra by Night candlelit walk');
     await expect(preview).toContainText('Layla Khoury');
+    await expect(preview).toContainText(futureIso);
 
     const waHref = await page.getByTestId('contact-whatsapp-link').getAttribute('href');
     expect(waHref).toMatch(/^https:\/\/wa\.me\/962700000000\?text=/);
@@ -90,6 +124,9 @@ test.describe('Darb Jordan bilingual smoke flows', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/ar/');
+
+    const faviconHref = await page.locator('link[rel="icon"]').first().getAttribute('href');
+    expect(faviconHref).toBe('/favicon.svg?v=3');
 
     const overflow = await page.evaluate(() => {
       return document.documentElement.scrollWidth > document.documentElement.clientWidth;
