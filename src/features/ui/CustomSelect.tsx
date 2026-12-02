@@ -144,7 +144,7 @@ export function CustomSelect<T extends string>({
     <div
       ref={containerRef}
       onBlur={handleContainerBlur}
-      className={`relative ${isOpen ? 'z-40' : 'z-10'} ${className}`}
+      className={`relative max-w-full min-w-0 ${isOpen ? 'z-40' : 'z-10'} ${className}`}
     >
       <button
         ref={resolvedButtonRef}
@@ -158,7 +158,7 @@ export function CustomSelect<T extends string>({
         aria-describedby={describedBy}
         onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
         onKeyDown={handleTriggerKeyDown}
-        className={`bg-chalk text-obsidian flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-start text-sm font-medium transition-[border-color,box-shadow,background-color] duration-200 focus:outline-none ${
+        className={`bg-chalk text-obsidian flex min-h-12 w-full max-w-full min-w-0 items-center justify-between gap-2.5 overflow-hidden rounded-lg border px-3.5 py-2.5 text-start text-base font-medium transition-[border-color,box-shadow,background-color] duration-200 focus:outline-none sm:text-sm ${
           invalid
             ? 'border-red-700 ring-2 ring-red-700/25'
             : isOpen
@@ -166,10 +166,10 @@ export function CustomSelect<T extends string>({
               : 'border-obsidian/25 hover:border-ochre/60 focus-visible:border-ochre focus-visible:ring-ochre/25 focus-visible:ring-2'
         }`}
       >
-        <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-          <span className="truncate font-semibold">{selectedOption?.label}</span>
+        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:flex-nowrap">
+          <span className="max-w-full min-w-0 truncate font-semibold">{selectedOption?.label}</span>
           {selectedOption?.hint && (
-            <span className="bg-ochre/12 text-ochre shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums">
+            <span className="bg-ochre/12 text-ochre max-w-full shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-normal tabular-nums sm:whitespace-nowrap">
               {selectedOption.hint}
             </span>
           )}
@@ -199,7 +199,7 @@ export function CustomSelect<T extends string>({
         role="listbox"
         aria-labelledby={labelId ?? controlId}
         aria-hidden={!isOpen}
-        className={`border-obsidian/20 bg-chalk absolute inset-x-0 top-[calc(100%+0.4rem)] max-h-72 origin-top overflow-y-auto overscroll-contain rounded-xl border p-1.5 shadow-[0_22px_50px_-14px_rgba(26,19,16,0.28)] transition-[opacity,transform,visibility] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`border-obsidian/20 bg-chalk absolute inset-x-0 top-[calc(100%+0.4rem)] max-h-72 max-w-full origin-top overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border p-1.5 shadow-[0_22px_50px_-14px_rgba(26,19,16,0.28)] transition-[opacity,transform,visibility] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isOpen
             ? 'visible translate-y-0 scale-100 opacity-100'
             : 'pointer-events-none invisible -translate-y-2 scale-[0.98] opacity-0'
@@ -219,7 +219,7 @@ export function CustomSelect<T extends string>({
               tabIndex={isOpen ? 0 : -1}
               onClick={() => selectOption(option.value)}
               onKeyDown={(e) => handleOptionKeyDown(e, index)}
-              className={`focus-visible:ring-ochre/40 flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-[background-color,color] duration-150 focus:outline-none focus-visible:ring-2 ${
+              className={`focus-visible:ring-ochre/40 flex min-h-[42px] w-full min-w-0 flex-wrap items-center justify-between gap-x-2.5 gap-y-1 rounded-lg px-3 py-2 text-start text-sm transition-[background-color,color] duration-150 focus:outline-none focus-visible:ring-2 sm:flex-nowrap ${
                 selected ? 'bg-ochre/12 text-ochre font-semibold' : 'text-obsidian hover:bg-dune'
               }`}
             >
@@ -242,11 +242,11 @@ export function CustomSelect<T extends string>({
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span className="truncate">{option.label}</span>
+                <span className="min-w-0 sm:truncate">{option.label}</span>
               </span>
               {option.hint && (
                 <span
-                  className={`shrink-0 text-xs font-semibold tabular-nums ${
+                  className={`max-w-full shrink-0 text-xs font-semibold tabular-nums ${
                     selected ? 'text-ochre' : 'text-ink-muted'
                   }`}
                 >

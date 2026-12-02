@@ -126,7 +126,7 @@ test.describe('Darb Jordan bilingual smoke flows', () => {
     await page.goto('/ar/');
 
     const faviconHref = await page.locator('link[rel="icon"]').first().getAttribute('href');
-    expect(faviconHref).toBe('/favicon.svg?v=3');
+    expect(faviconHref).toBe('/favicon.svg?v=4');
 
     const overflow = await page.evaluate(() => {
       return document.documentElement.scrollWidth > document.documentElement.clientWidth;
@@ -144,5 +144,41 @@ test.describe('Darb Jordan bilingual smoke flows', () => {
     const estimator = page.locator('#estimator');
     await estimator.scrollIntoViewIfNeeded();
     await expect(page.getByTestId('estimator-total')).toBeVisible();
+  });
+
+  test('fits narrow iPhone English & Arabic contact layout cleanly without right-edge overflow', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    for (const route of ['/en/contact/', '/ar/contact/', '/en/packages/']) {
+      await page.goto(route);
+      const metrics = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const sw = document.documentElement.scrollWidth;
+        const formCard = document.querySelector('[data-testid="contact-builder-card"]');
+        const previewCard = document.querySelector('[data-testid="contact-preview-card"]');
+        const buttons = Array.from(document.querySelectorAll('main button, main input, main pre'));
+        const maxRight = buttons.reduce((max, el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 ? Math.max(max, Math.round(r.right)) : max;
+        }, 0);
+        return {
+          vw,
+          sw,
+          maxRight,
+          formRight: formCard ? Math.round(formCard.getBoundingClientRect().right) : 0,
+          previewRight: previewCard ? Math.round(previewCard.getBoundingClientRect().right) : 0
+        };
+      });
+      expect(metrics.sw).toBeLessThanOrEqual(metrics.vw);
+      expect(metrics.maxRight).toBeLessThanOrEqual(metrics.vw);
+      if (metrics.formRight > 0) {
+        expect(metrics.formRight).toBeLessThanOrEqual(metrics.vw - 12);
+      }
+      if (metrics.previewRight > 0) {
+        expect(metrics.previewRight).toBeLessThanOrEqual(metrics.vw - 12);
+      }
+    }
   });
 });

@@ -242,10 +242,10 @@ export function TourPriceEstimator({
         </button>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-12">
-        <div className="space-y-7 lg:col-span-7">
-          <div className="grid gap-5 sm:grid-cols-12">
-            <div className="sm:col-span-8">
+      <div className="mt-8 grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="min-w-0 space-y-7 lg:col-span-7">
+          <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-12">
+            <div className="min-w-0 sm:col-span-8">
               <label
                 id={`${selectId}-label`}
                 htmlFor={selectId}
@@ -263,7 +263,7 @@ export function TourPriceEstimator({
               />
             </div>
 
-            <div className="sm:col-span-4">
+            <div className="min-w-0 sm:col-span-4">
               <span className="text-obsidian block text-sm font-semibold">
                 {ui.estimator.travelersLabel}
               </span>
@@ -300,7 +300,7 @@ export function TourPriceEstimator({
             <legend className="text-obsidian text-sm font-semibold">
               {ui.estimator.accommodationLabel}
             </legend>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
               {ACCOMMODATION_TIERS.map((tierOption) => {
                 const isSelected = tier === tierOption;
                 const copy = ui.estimator.tiers[tierOption];
@@ -366,7 +366,7 @@ export function TourPriceEstimator({
             <legend className="text-obsidian text-sm font-semibold">
               {ui.estimator.guideStyleLabel}
             </legend>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
               {GUIDE_STYLES.map((styleOption) => {
                 const isSelected = style === styleOption;
                 const copy = ui.estimator.styles[styleOption];
@@ -427,7 +427,7 @@ export function TourPriceEstimator({
             <legend className="text-obsidian text-sm font-semibold">
               {ui.estimator.addonsLabel}
             </legend>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
               {ADDON_IDS.map((addonId) => {
                 const checked = addons.includes(addonId);
                 const copy = ui.estimator.addons[addonId];
@@ -470,7 +470,7 @@ export function TourPriceEstimator({
           </fieldset>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <div className="bg-obsidian text-chalk rounded-xl p-6 sm:p-7">
             <p className="text-gold text-xs font-semibold">{activePackage.title}</p>
             <p className="text-sandstone/85 mt-1 text-xs">

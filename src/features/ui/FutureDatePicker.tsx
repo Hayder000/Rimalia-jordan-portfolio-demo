@@ -358,7 +358,7 @@ export function FutureDatePicker({
     <div
       ref={containerRef}
       onBlur={handleContainerBlur}
-      className={`relative ${isOpen ? 'z-40' : 'z-10'} ${className}`}
+      className={`relative max-w-full min-w-0 ${isOpen ? 'z-40' : 'z-10'} ${className}`}
     >
       <button
         ref={resolvedTriggerRef}
@@ -371,7 +371,7 @@ export function FutureDatePicker({
         data-invalid={invalid ? 'true' : undefined}
         aria-describedby={describedBy}
         onClick={() => (isOpen ? setIsOpen(false) : openCalendar())}
-        className={`bg-chalk flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-start text-sm transition-[border-color,box-shadow,background-color] duration-200 focus:outline-none ${
+        className={`bg-chalk flex min-h-12 w-full max-w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg border px-3.5 py-2.5 text-start text-base transition-[border-color,box-shadow,background-color] duration-200 focus:outline-none sm:text-sm ${
           invalid
             ? 'border-red-700 ring-2 ring-red-700/25'
             : isOpen

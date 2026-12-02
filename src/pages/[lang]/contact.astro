@@ -45,30 +45,30 @@ const estimatorPackages: EstimatorPackageOption[] = packages.map((item) => ({
 
   <section class="surface-light bg-dune text-obsidian py-12 sm:py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <div class="hero-enter-delayed">
+      <div class="hero-enter-delayed min-w-0">
         <WhatsAppInquiryBuilder client:load locale={locale} packages={estimatorPackages} />
       </div>
 
-      <div data-reveal class="bg-obsidian text-chalk mt-12 rounded-2xl p-6 sm:p-8">
+      <div data-reveal class="bg-obsidian text-chalk mt-12 min-w-0 rounded-2xl p-6 sm:p-8">
         <h2 class="font-display text-gold text-2xl font-semibold">{ui.contact.studioHeading}</h2>
-        <dl class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+        <dl class="mt-6 grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="min-w-0">
             <dt class="text-sandstone/75 text-xs">{ui.contact.addressLabel}</dt>
             <dd class="mt-1 text-sm font-medium">{ui.contact.addressValue}</dd>
           </div>
-          <div>
+          <div class="min-w-0">
             <dt class="text-sandstone/75 text-xs">{ui.contact.phoneLabel}</dt>
             <dd class="mt-1 text-sm font-semibold">
               <bdi dir="ltr">{AGENCY_CONTACT.phoneDisplay}</bdi>
             </dd>
           </div>
-          <div>
+          <div class="min-w-0">
             <dt class="text-sandstone/75 text-xs">{ui.contact.hoursLabel}</dt>
             <dd class="mt-1 text-sm font-medium">{ui.contact.hoursValue}</dd>
           </div>
-          <div>
+          <div class="min-w-0">
             <dt class="text-sandstone/75 text-xs">{ui.contact.emailLabel}</dt>
-            <dd class="mt-1 text-sm font-medium">
+            <dd class="mt-1 break-words text-sm font-medium">
               <bdi dir="ltr">{AGENCY_CONTACT.email}</bdi>
             </dd>
           </div>

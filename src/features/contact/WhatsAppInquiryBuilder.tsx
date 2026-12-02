@@ -230,8 +230,11 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
   const hasValidationErrors = Boolean(errors.guestName || errors.travelDate);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
-      <div className="surface-light border-obsidian/15 bg-sandstone/45 text-obsidian rounded-2xl border p-6 sm:p-8 lg:col-span-7">
+    <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-12">
+      <div
+        data-testid="contact-builder-card"
+        className="surface-light border-obsidian/15 bg-sandstone/45 text-obsidian w-full max-w-full min-w-0 rounded-2xl border p-5 sm:p-8 lg:col-span-7"
+      >
         <h2 className="font-display text-2xl font-semibold sm:text-3xl">
           {ui.contact.builderHeading}
         </h2>
@@ -249,8 +252,8 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
           </p>
         )}
 
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <div>
+        <div className="mt-6 grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="min-w-0">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor={nameId} className="text-obsidian block text-sm font-semibold">
                 {ui.contact.nameLabel}{' '}
@@ -277,7 +280,7 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
                 }
               }}
               placeholder={ui.contact.namePlaceholder}
-              className={`bg-chalk text-obsidian placeholder:text-ink-muted/65 mt-2 block min-h-12 w-full rounded-lg border px-3.5 py-2.5 text-sm transition-[border-color,box-shadow] duration-200 focus:outline-none ${
+              className={`bg-chalk text-obsidian placeholder:text-ink-muted/65 mt-2 block min-h-12 w-full min-w-0 rounded-lg border px-3.5 py-2.5 text-base transition-[border-color,box-shadow] duration-200 focus:outline-none sm:text-sm ${
                 errors.guestName
                   ? 'border-red-700 ring-2 ring-red-700/25'
                   : 'border-obsidian/25 focus-visible:border-ochre focus-visible:ring-ochre/25 focus-visible:ring-2'
@@ -295,7 +298,7 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
             )}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center justify-between gap-2">
               <label
                 id={`${dateId}-label`}
@@ -344,7 +347,7 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
             )}
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="min-w-0 sm:col-span-2">
             <label
               id={`${packageId}-label`}
               htmlFor={packageId}
@@ -365,7 +368,7 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label htmlFor={travelersId} className="text-obsidian block text-sm font-semibold">
               {ui.contact.travelersLabel}
             </label>
@@ -379,11 +382,11 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
                 setTravelers(clampTravelers(Number(event.target.value)));
                 setOverrideEstimate(null);
               }}
-              className="border-obsidian/25 bg-chalk text-obsidian focus-visible:border-ochre focus-visible:ring-ochre/25 mt-2 block min-h-12 w-full rounded-lg border px-3.5 py-2.5 text-sm tabular-nums transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2"
+              className="border-obsidian/25 bg-chalk text-obsidian focus-visible:border-ochre focus-visible:ring-ochre/25 mt-2 block min-h-12 w-full min-w-0 rounded-lg border px-3.5 py-2.5 text-base tabular-nums transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 sm:text-sm"
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label
               id={`${tierId}-label`}
               htmlFor={tierId}
@@ -404,7 +407,7 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label
               id={`${styleId}-label`}
               htmlFor={styleId}
@@ -425,16 +428,16 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <span className="text-obsidian block text-sm font-semibold">
               {ui.contact.estimateLabel}
             </span>
-            <p className="border-obsidian/15 bg-dune text-obsidian mt-2 flex min-h-12 items-center rounded-lg border px-3.5 py-2.5 text-sm font-semibold tabular-nums">
+            <p className="border-obsidian/15 bg-dune text-obsidian mt-2 flex min-h-12 w-full min-w-0 items-center rounded-lg border px-3.5 py-2.5 text-sm font-semibold tabular-nums">
               <bdi dir="ltr">{formatJod(displayEstimate, locale)}</bdi>
             </p>
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="min-w-0 sm:col-span-2">
             <label htmlFor={notesId} className="text-obsidian block text-sm font-semibold">
               {ui.contact.notesLabel}
             </label>
@@ -444,20 +447,23 @@ export function WhatsAppInquiryBuilder({ locale, packages }: WhatsAppInquiryBuil
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder={ui.contact.notesPlaceholder}
-              className="border-obsidian/25 bg-chalk text-obsidian placeholder:text-ink-muted/65 focus-visible:border-ochre focus-visible:ring-ochre/25 mt-2 block w-full rounded-lg border px-3.5 py-2.5 text-sm transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2"
+              className="border-obsidian/25 bg-chalk text-obsidian placeholder:text-ink-muted/65 focus-visible:border-ochre focus-visible:ring-ochre/25 mt-2 block w-full min-w-0 rounded-lg border px-3.5 py-2.5 text-base transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 sm:text-sm"
             />
           </div>
         </div>
       </div>
 
-      <div className="bg-obsidian text-chalk flex flex-col justify-between rounded-2xl p-6 sm:p-8 lg:col-span-5">
-        <div>
+      <div
+        data-testid="contact-preview-card"
+        className="bg-obsidian text-chalk flex w-full max-w-full min-w-0 flex-col justify-between rounded-2xl p-5 sm:p-8 lg:col-span-5"
+      >
+        <div className="min-w-0">
           <h2 className="font-display text-gold text-2xl font-semibold">
             {ui.contact.previewHeading}
           </h2>
           <pre
             data-testid="whatsapp-message-preview"
-            className="border-chalk/15 bg-obsidian-soft text-sandstone mt-4 rounded-xl border p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap"
+            className="border-chalk/15 bg-obsidian-soft text-sandstone mt-4 max-w-full overflow-x-auto rounded-xl border p-4 font-sans text-sm leading-relaxed break-words whitespace-pre-wrap"
           >
             {messageText}
           </pre>
