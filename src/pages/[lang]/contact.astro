@@ -1,0 +1,77 @@
+---
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { WhatsAppInquiryBuilder } from '@/features/contact/WhatsAppInquiryBuilder';
+import type { EstimatorPackageOption } from '@/features/estimator/pricing';
+import { AGENCY_CONTACT, LOCALES, type Locale } from '@/i18n/ui';
+import { getUi, localePath, resolveLocale } from '@/i18n/utils';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPackagesByLocale } from '@/lib/content';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale: Locale = resolveLocale(Astro.params.lang);
+const ui = getUi(locale);
+const packages = await getPackagesByLocale(locale);
+
+const estimatorPackages: EstimatorPackageOption[] = packages.map((item) => ({
+  slug: item.data.routeSlug,
+  title: item.data.title,
+  days: item.data.days,
+  nights: item.data.nights,
+  startingPriceJod: item.data.startingPriceJod
+}));
+---
+
+<BaseLayout locale={locale} title={ui.meta.contactTitle} description={ui.meta.contactDescription}>
+  <section class="bg-obsidian text-chalk py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <Breadcrumbs
+        locale={locale}
+        items={[
+          { label: ui.breadcrumbs.home, href: localePath(locale) },
+          { label: ui.breadcrumbs.contact }
+        ]}
+      />
+      <div class="mt-6 max-w-3xl">
+        <h1 class="font-display text-4xl font-semibold sm:text-5xl">{ui.contact.pageTitle}</h1>
+        <p class="text-sandstone mt-4 text-base leading-relaxed sm:text-lg">
+          {ui.contact.pageLead}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-light bg-dune text-obsidian py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <WhatsAppInquiryBuilder client:load locale={locale} packages={estimatorPackages} />
+
+      <div class="bg-obsidian text-chalk mt-12 rounded-2xl p-6 sm:p-8">
+        <h2 class="font-display text-gold text-2xl font-semibold">{ui.contact.studioHeading}</h2>
+        <dl class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <dt class="text-sandstone/75 text-xs">{ui.contact.addressLabel}</dt>
+            <dd class="mt-1 text-sm font-medium">{ui.contact.addressValue}</dd>
+          </div>
+          <div>
+            <dt class="text-sandstone/75 text-xs">{ui.contact.phoneLabel}</dt>
+            <dd class="mt-1 text-sm font-semibold">
+              <bdi dir="ltr">{AGENCY_CONTACT.phoneDisplay}</bdi>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sandstone/75 text-xs">{ui.contact.hoursLabel}</dt>
+            <dd class="mt-1 text-sm font-medium">{ui.contact.hoursValue}</dd>
+          </div>
+          <div>
+            <dt class="text-sandstone/75 text-xs">{ui.contact.emailLabel}</dt>
+            <dd class="mt-1 text-sm font-medium">
+              <bdi dir="ltr">{AGENCY_CONTACT.email}</bdi>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

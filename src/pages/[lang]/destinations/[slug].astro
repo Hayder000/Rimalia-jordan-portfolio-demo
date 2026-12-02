@@ -1,0 +1,223 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import PackageSummaryCard from '@/components/shared/PackageSummaryCard.astro';
+import DirectionArrow from '@/components/ui/DirectionArrow.astro';
+import { DESTINATION_SLUGS, type DestinationSlug } from '@/content.config';
+import { LOCALES, type Locale } from '@/i18n/ui';
+import { getUi, localePath, resolveLocale } from '@/i18n/utils';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getDestinationBySlug,
+  getDestinationsByLocale,
+  getPackagesForDestination
+} from '@/lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('destinations');
+  return entries.map((entry) => ({
+    params: { lang: entry.data.locale, slug: entry.data.routeSlug }
+  }));
+}
+
+const locale: Locale = resolveLocale(Astro.params.lang);
+const rawSlug = Astro.params.slug;
+const slug = (DESTINATION_SLUGS as readonly string[]).includes(rawSlug ?? '')
+  ? (rawSlug as DestinationSlug)
+  : 'petra';
+
+const ui = getUi(locale);
+const destination = await getDestinationBySlug(locale, slug);
+
+if (!destination) {
+  return Astro.redirect(localePath(locale, 'destinations'));
+}
+
+const { Content } = await render(destination);
+const allDestinations = await getDestinationsByLocale(locale);
+const destinationTitles: Record<string, string> = Object.fromEntries(
+  allDestinations.map((entry) => [entry.data.routeSlug, entry.data.title])
+);
+const relatedPackages = await getPackagesForDestination(locale, slug);
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristDestination',
+  name: destination.data.title,
+  description: destination.data.summary,
+  geo: {
+    '@type': 'GeoCoordinates',
+    addressCountry: 'JO'
+  }
+};
+
+void LOCALES;
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${destination.data.title} | ${ui.meta.siteName}`}
+  description={destination.data.summary}
+  structuredData={structuredData}
+>
+  <section class="bg-obsidian relative flex min-h-[60svh] items-end overflow-hidden py-12 sm:py-16">
+    <div class="pointer-events-none absolute inset-0">
+      <Image
+        src={destination.data.heroImage}
+        alt={destination.data.heroAlt}
+        widths={[480, 768, 1280, 1600]}
+        sizes="100vw"
+        format="webp"
+        quality={68}
+        loading="eager"
+        fetchpriority="high"
+        decoding="sync"
+        class="h-full w-full object-cover"
+      />
+    </div>
+    <div
+      aria-hidden="true"
+      class="from-obsidian via-obsidian/65 to-obsidian/35 pointer-events-none absolute inset-0 bg-gradient-to-t"
+    ></div>
+
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
+      <Breadcrumbs
+        locale={locale}
+        items={[
+          { label: ui.breadcrumbs.home, href: localePath(locale) },
+          { label: ui.breadcrumbs.destinations, href: localePath(locale, 'destinations') },
+          { label: destination.data.title }
+        ]}
+      />
+      <p class="text-gold mt-5 text-sm font-medium">{destination.data.region}</p>
+      <h1 class="font-display text-chalk mt-2 text-4xl font-semibold sm:text-5xl">
+        {destination.data.title}
+      </h1>
+      <p class="text-sandstone mt-3 max-w-2xl text-base leading-relaxed sm:text-lg">
+        {destination.data.subtitle}
+      </p>
+    </div>
+  </section>
+
+  <section class="border-chalk/10 bg-obsidian-soft text-chalk border-y">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <dl class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt class="text-sandstone/70 text-xs">{ui.destinations.driveFromAmman}</dt>
+          <dd class="mt-1 text-sm font-semibold">{destination.data.driveFromAmman}</dd>
+        </div>
+        <div>
+          <dt class="text-sandstone/70 text-xs">{ui.destinations.bestSeason}</dt>
+          <dd class="mt-1 text-sm font-semibold">{destination.data.bestSeason}</dd>
+        </div>
+        <div>
+          <dt class="text-sandstone/70 text-xs">{ui.destinations.elevation}</dt>
+          <dd class="mt-1 text-sm font-semibold">{destination.data.elevation}</dd>
+        </div>
+        <div>
+          <dt class="text-sandstone/70 text-xs">{ui.destinations.coordinates}</dt>
+          <dd class="mt-1 text-sm font-semibold">
+            <bdi dir="ltr">{destination.data.coordinates}</bdi>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="surface-light bg-dune text-obsidian py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="text-obsidian text-lg leading-relaxed font-medium sm:text-xl">
+            {destination.data.summary}
+          </p>
+          <div class="text-ink-muted mt-5 space-y-4 text-base leading-relaxed">
+            <Content />
+          </div>
+
+          <h2 class="font-display text-obsidian mt-10 text-2xl font-semibold sm:text-3xl">
+            {ui.destinations.highlightsHeading}
+          </h2>
+          <div class="mt-5 space-y-4">
+            {destination.data.highlights.map((item) => (
+              <div class="border-obsidian/12 bg-sandstone/55 rounded-xl border p-5">
+                <h3 class="font-display text-obsidian text-xl font-semibold">{item.title}</h3>
+                <p class="text-ink-muted mt-2 text-sm leading-relaxed sm:text-base">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <aside class="space-y-8 lg:col-span-5">
+          <div class="bg-obsidian text-chalk rounded-xl p-6 sm:p-7">
+            <h2 class="font-display text-gold text-xl font-semibold">
+              {ui.destinations.practicalTipHeading}
+            </h2>
+            <p class="text-sandstone mt-3 text-sm leading-relaxed sm:text-base">
+              {destination.data.practicalTip}
+            </p>
+          </div>
+
+          <div>
+            <h2 class="font-display text-obsidian text-xl font-semibold">
+              {ui.destinations.galleryHeading}
+            </h2>
+            <div class="mt-4 space-y-5">
+              {destination.data.gallery.map((photo) => (
+                <figure class="border-obsidian/12 bg-sandstone/45 overflow-hidden rounded-xl border">
+                  <Image
+                    src={photo.image}
+                    alt={photo.alt}
+                    widths={[480, 780]}
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    format="webp"
+                    quality={76}
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-16/10 w-full object-cover"
+                  />
+                  <figcaption class="text-ink-muted px-4 py-3 text-xs font-medium">
+                    {photo.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  {relatedPackages.length > 0 && (
+    <section class="bg-obsidian text-chalk py-14 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 class="font-display text-2xl font-semibold sm:text-3xl">
+            {ui.destinations.relatedPackagesHeading}
+          </h2>
+          <a
+            href={localePath(locale, 'destinations')}
+            class="text-gold hover:text-chalk inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition-colors"
+          >
+            <span>{ui.destinations.backToAll}</span>
+            <DirectionArrow />
+          </a>
+        </div>
+
+        <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {relatedPackages.map((pkg) => (
+            <PackageSummaryCard
+              pkg={pkg}
+              locale={locale}
+              destinationTitles={destinationTitles}
+              variant="dark"
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

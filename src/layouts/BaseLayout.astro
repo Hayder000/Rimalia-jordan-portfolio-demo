@@ -1,0 +1,116 @@
+---
+import '@/styles/fonts.css';
+import '@/styles/global.css';
+import Footer from '@/components/layout/Footer.astro';
+import Header from '@/components/layout/Header.astro';
+import { AGENCY_CONTACT, type Locale } from '@/i18n/ui';
+import { getDir, getUi, switchLocalePath } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { locale, title, description, structuredData } = Astro.props;
+const ui = getUi(locale);
+const dir = getDir(locale);
+
+const pageTitle = title ?? ui.meta.defaultTitle;
+const pageDescription = description ?? ui.meta.defaultDescription;
+
+const siteBase = Astro.site ?? new URL('https://darb-jordan.pages.dev');
+const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(currentPath, siteBase).toString();
+const arUrl = new URL(switchLocalePath(currentPath, 'ar'), siteBase).toString();
+const enUrl = new URL(switchLocalePath(currentPath, 'en'), siteBase).toString();
+
+const baseAgencySchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'TravelAgency',
+  name: ui.meta.siteName,
+  description: pageDescription,
+  url: siteBase.toString(),
+  telephone: AGENCY_CONTACT.phoneDisplay,
+  email: AGENCY_CONTACT.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Off Rainbow Street, Jabal Amman',
+    addressLocality: 'Amman',
+    addressCountry: 'JO'
+  },
+  areaServed: ['Petra', 'Wadi Rum', 'Dead Sea', 'Jerash', 'Aqaba']
+};
+
+const jsonLdPayload = structuredData
+  ? Array.isArray(structuredData)
+    ? [baseAgencySchema, ...structuredData]
+    : [baseAgencySchema, structuredData]
+  : [baseAgencySchema];
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="ar" href={arUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={arUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={locale === 'ar' ? 'ar_JO' : 'en_JO'} />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLdPayload)} />
+  </head>
+  <body class="bg-obsidian text-chalk min-h-screen antialiased">
+    <a href="#main-content" class="visually-hidden-skip">
+      {ui.nav.skipToContent}
+    </a>
+
+    <Header locale={locale} currentPath={currentPath} />
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+
+    <script>
+      const runMotion = () => {
+        const isDesktopRich = window.matchMedia(
+          '(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+        ).matches;
+
+        if (!isDesktopRich) {
+          return;
+        }
+
+        const schedule =
+          'requestIdleCallback' in window
+            ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 1200 })
+            : (cb: () => void) => window.setTimeout(cb, 120);
+
+        schedule(() => {
+          void import('@/scripts/scroll-motion').then(({ initScrollMotion }) => {
+            initScrollMotion();
+          });
+        });
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', runMotion, { once: true });
+      } else {
+        runMotion();
+      }
+    </script>
+  </body>
+</html>

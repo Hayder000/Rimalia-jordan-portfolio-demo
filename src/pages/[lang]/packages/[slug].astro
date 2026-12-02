@@ -1,0 +1,229 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import DirectionArrow from '@/components/ui/DirectionArrow.astro';
+import { TourPriceEstimator } from '@/features/estimator/TourPriceEstimator';
+import type { EstimatorPackageOption } from '@/features/estimator/pricing';
+import type { Locale } from '@/i18n/ui';
+import { formatInteger, formatJod, getUi, localePath, resolveLocale } from '@/i18n/utils';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDestinationsByLocale, getPackageBySlug, getPackagesByLocale } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('packages');
+  return entries.map((entry) => ({
+    params: { lang: entry.data.locale, slug: entry.data.routeSlug }
+  }));
+}
+
+const locale: Locale = resolveLocale(Astro.params.lang);
+const slug = Astro.params.slug ?? 'classic-jordan';
+const ui = getUi(locale);
+
+const pkg = await getPackageBySlug(locale, slug);
+if (!pkg) {
+  return Astro.redirect(localePath(locale, 'packages'));
+}
+
+const { Content } = await render(pkg);
+const destinations = await getDestinationsByLocale(locale);
+const allPackages = await getPackagesByLocale(locale);
+
+const destinationMap = new Map(destinations.map((entry) => [entry.data.routeSlug, entry]));
+const estimatorPackages: EstimatorPackageOption[] = allPackages.map((item) => ({
+  slug: item.data.routeSlug,
+  title: item.data.title,
+  days: item.data.days,
+  nights: item.data.nights,
+  startingPriceJod: item.data.startingPriceJod
+}));
+
+const directContactUrl = `${localePath(locale, 'contact')}?package=${encodeURIComponent(pkg.data.routeSlug)}&travelers=2&tier=boutique&style=private`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: pkg.data.title,
+  description: pkg.data.summary,
+  offers: {
+    '@type': 'Offer',
+    price: pkg.data.startingPriceJod,
+    priceCurrency: 'JOD'
+  }
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${pkg.data.title} | ${ui.meta.siteName}`}
+  description={pkg.data.summary}
+  structuredData={structuredData}
+>
+  <section class="bg-obsidian relative flex min-h-[60svh] items-end overflow-hidden py-12 sm:py-16">
+    <div class="pointer-events-none absolute inset-0">
+      <Image
+        src={pkg.data.heroImage}
+        alt={pkg.data.heroAlt}
+        widths={[480, 768, 1280, 1600]}
+        sizes="100vw"
+        format="webp"
+        quality={68}
+        loading="eager"
+        fetchpriority="high"
+        decoding="sync"
+        class="h-full w-full object-cover"
+      />
+    </div>
+    <div
+      aria-hidden="true"
+      class="from-obsidian via-obsidian/70 to-obsidian/35 pointer-events-none absolute inset-0 bg-gradient-to-t"
+    ></div>
+
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
+      <Breadcrumbs
+        locale={locale}
+        items={[
+          { label: ui.breadcrumbs.home, href: localePath(locale) },
+          { label: ui.breadcrumbs.packages, href: localePath(locale, 'packages') },
+          { label: pkg.data.title }
+        ]}
+      />
+      <p class="text-gold mt-5 text-sm font-semibold">
+        {formatInteger(pkg.data.days, locale)} {ui.packages.daysUnit} /{' '}
+        {formatInteger(pkg.data.nights, locale)} {ui.packages.nightsUnit}
+      </p>
+      <h1 class="font-display text-chalk mt-2 text-4xl font-semibold sm:text-5xl">
+        {pkg.data.title}
+      </h1>
+      <p class="text-sandstone mt-3 max-w-2xl text-base leading-relaxed sm:text-lg">
+        {pkg.data.subtitle}
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-4">
+        <div class="bg-obsidian-soft/90 border-gold/30 rounded-lg border px-4 py-2.5">
+          <span class="text-sandstone/80 block text-xs">{ui.packages.startingFrom}</span>
+          <span class="text-chalk text-lg font-semibold tabular-nums">
+            <bdi dir="ltr">{formatJod(pkg.data.startingPriceJod, locale)}</bdi>{' '}
+            <span class="text-sandstone/80 ms-1 text-xs font-normal">{ui.packages.perPerson}</span>
+          </span>
+        </div>
+
+        <a
+          data-testid="package-inquire-link"
+          href={directContactUrl}
+          class="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-12 items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors"
+        >
+          <span>{ui.packages.inquireDirect}</span>
+          <DirectionArrow />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-light bg-dune text-obsidian py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p class="text-obsidian text-lg leading-relaxed font-medium sm:text-xl">
+            {pkg.data.summary}
+          </p>
+          <div class="text-ink-muted mt-4 text-base leading-relaxed">
+            <Content />
+          </div>
+
+          <div class="mt-8">
+            <h2 class="font-display text-obsidian text-2xl font-semibold">
+              {ui.packages.stopsHeading}
+            </h2>
+            <div class="mt-4 flex flex-wrap gap-2.5">
+              {pkg.data.destinations.map((destSlug) => {
+                const destEntry = destinationMap.get(destSlug);
+                const destLabel = destEntry ? destEntry.data.title : destSlug;
+                return (
+                  <a
+                    href={localePath(locale, `destinations/${destSlug}`)}
+                    class="border-obsidian/20 bg-sandstone/60 text-obsidian hover:border-ochre hover:text-ochre inline-flex min-h-11 items-center rounded-md border px-4 py-2 text-sm font-semibold transition-colors"
+                  >
+                    {destLabel}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          <h2 class="font-display text-obsidian mt-12 text-2xl font-semibold sm:text-3xl">
+            {ui.packages.itineraryHeading}
+          </h2>
+          <ol class="mt-6 space-y-5">
+            {pkg.data.itinerary.map((stop) => (
+              <li class="border-obsidian/12 bg-sandstone/45 rounded-xl border p-5 sm:p-6">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="bg-ochre text-chalk inline-flex items-center rounded-sm px-2.5 py-0.5 text-xs font-semibold">
+                    {ui.packages.dayLabel} {formatInteger(stop.day, locale)}
+                  </span>
+                  <span class="text-ink-muted text-xs font-medium">
+                    {ui.packages.overnightLabel}: {stop.overnight}
+                  </span>
+                </div>
+                <h3 class="font-display text-obsidian mt-3 text-xl font-semibold">{stop.title}</h3>
+                <p class="text-ink-muted mt-2 text-sm leading-relaxed sm:text-base">
+                  {stop.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <aside class="space-y-6 lg:col-span-4">
+          <div class="border-obsidian/12 bg-sandstone/55 rounded-xl border p-6">
+            <h2 class="font-display text-obsidian text-xl font-semibold">
+              {ui.packages.includedHeading}
+            </h2>
+            <ul class="text-ink-muted mt-4 space-y-2.5 text-sm leading-relaxed">
+              {pkg.data.included.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="bg-teal mt-1.5 h-2 w-2 shrink-0 rounded-full" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="border-obsidian/12 bg-sandstone/30 rounded-xl border p-6">
+            <h2 class="font-display text-obsidian text-xl font-semibold">
+              {ui.packages.excludedHeading}
+            </h2>
+            <ul class="text-ink-muted mt-4 space-y-2.5 text-sm leading-relaxed">
+              {pkg.data.excluded.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="bg-ochre mt-1.5 h-2 w-2 shrink-0 rounded-full" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <a
+            href={localePath(locale, 'packages')}
+            class="border-obsidian/25 text-obsidian hover:bg-obsidian hover:text-chalk inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm font-semibold transition-colors"
+          >
+            <span>{ui.packages.backToAll}</span>
+            <DirectionArrow />
+          </a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-obsidian-soft py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <TourPriceEstimator
+        client:visible
+        locale={locale}
+        packages={estimatorPackages}
+        initialPackageSlug={pkg.data.routeSlug}
+      />
+    </div>
+  </section>
+</BaseLayout>

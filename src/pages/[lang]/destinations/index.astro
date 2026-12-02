@@ -1,0 +1,133 @@
+---
+import { Image } from 'astro:assets';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import DirectionArrow from '@/components/ui/DirectionArrow.astro';
+import { LOCALES, type Locale } from '@/i18n/ui';
+import { getUi, localePath, resolveLocale } from '@/i18n/utils';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDestinationsByLocale } from '@/lib/content';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale: Locale = resolveLocale(Astro.params.lang);
+const ui = getUi(locale);
+const destinations = await getDestinationsByLocale(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={ui.meta.destinationsTitle}
+  description={ui.meta.destinationsDescription}
+>
+  <section class="bg-obsidian text-chalk py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <Breadcrumbs
+        locale={locale}
+        items={[
+          { label: ui.breadcrumbs.home, href: localePath(locale) },
+          { label: ui.breadcrumbs.destinations }
+        ]}
+      />
+      <div class="mt-6 max-w-3xl">
+        <h1 class="font-display text-4xl font-semibold sm:text-5xl">{ui.destinations.pageTitle}</h1>
+        <p class="text-sandstone mt-4 text-base leading-relaxed sm:text-lg">
+          {ui.destinations.pageLead}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-light bg-dune text-obsidian py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="space-y-8">
+        {destinations.map((dest, idx) => {
+          const reverseDesktop = idx % 2 === 1;
+          const detailUrl = localePath(locale, `destinations/${dest.data.routeSlug}`);
+          return (
+            <article class="border-obsidian/12 bg-sandstone/50 grid overflow-hidden rounded-2xl border lg:grid-cols-12">
+              <div class:list={['overflow-hidden lg:col-span-6', reverseDesktop && 'lg:order-2']}>
+                <a href={detailUrl} class="block h-full overflow-hidden">
+                  <Image
+                    src={dest.data.heroImage}
+                    alt={dest.data.heroAlt}
+                    widths={[420, 720, 1080]}
+                    sizes="(max-width: 1024px) calc(100vw - 2rem), 50vw"
+                    format="webp"
+                    quality={68}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding={idx === 0 ? 'sync' : 'async'}
+                    class="aspect-16/10 h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03] lg:aspect-auto"
+                  />
+                </a>
+              </div>
+
+              <div
+                class:list={[
+                  'flex flex-col justify-between p-7 sm:p-10 lg:col-span-6',
+                  reverseDesktop && 'lg:order-1'
+                ]}
+              >
+                <div>
+                  <p class="text-ochre text-sm font-semibold">{dest.data.region}</p>
+                  <h2 class="font-display text-obsidian mt-2 text-3xl font-semibold">
+                    <a href={detailUrl} class="hover:text-ochre transition-colors">
+                      {dest.data.title}
+                    </a>
+                  </h2>
+                  <p class="text-obsidian/85 mt-1 text-base font-medium">{dest.data.subtitle}</p>
+                  <p class="text-ink-muted mt-3 text-sm leading-relaxed sm:text-base">
+                    {dest.data.summary}
+                  </p>
+
+                  <dl class="border-obsidian/10 mt-6 grid grid-cols-2 gap-4 border-t pt-4 text-xs sm:grid-cols-3">
+                    <div>
+                      <dt class="text-ink-muted">{ui.destinations.driveFromAmman}</dt>
+                      <dd class="text-obsidian mt-1 font-semibold">{dest.data.driveFromAmman}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-ink-muted">{ui.destinations.bestSeason}</dt>
+                      <dd class="text-obsidian mt-1 font-semibold">{dest.data.bestSeason}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-ink-muted">{ui.destinations.elevation}</dt>
+                      <dd class="text-obsidian mt-1 font-semibold">{dest.data.elevation}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="mt-7">
+                  <a
+                    href={detailUrl}
+                    class="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-11 items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors"
+                  >
+                    <span>{ui.destinations.exploreLabel}</span>
+                    <DirectionArrow />
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-obsidian text-chalk py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 class="font-display text-3xl font-semibold">{ui.destinations.seasonGuideTitle}</h2>
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {ui.destinations.seasons.map((season) => (
+          <div class="border-chalk/12 bg-obsidian-soft rounded-xl border p-6">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-display text-gold text-2xl font-semibold">{season.name}</h3>
+              <span class="text-sandstone/80 text-xs font-medium">{season.months}</span>
+            </div>
+            <p class="text-sandstone mt-3 text-sm leading-relaxed">{season.note}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import DirectionArrow from '@/components/ui/DirectionArrow.astro';
+import type { Locale } from '@/i18n/ui';
+import { formatInteger, formatJod, getUi, localePath } from '@/i18n/utils';
+import type { PackageEntry } from '@/lib/content';
+
+interface Props {
+  pkg: PackageEntry;
+  locale: Locale;
+  destinationTitles: Record<string, string>;
+  variant?: 'light' | 'dark';
+}
+
+const { pkg, locale, destinationTitles, variant = 'light' } = Astro.props;
+const ui = getUi(locale);
+const href = localePath(locale, `packages/${pkg.data.routeSlug}`);
+const priceLabel = formatJod(pkg.data.startingPriceJod, locale);
+const stopsText = pkg.data.destinations
+  .map((slug) => destinationTitles[slug] ?? slug)
+  .join(locale === 'ar' ? ' ← ' : ' -> ');
+---
+
+<article
+  class:list={[
+    'group overflow-hidden rounded-xl border transition-colors',
+    variant === 'light'
+      ? 'border-obsidian/12 bg-sandstone/55 text-obsidian surface-light'
+      : 'border-chalk/12 bg-obsidian-soft text-chalk'
+  ]}
+>
+  <a href={href} class="block overflow-hidden">
+    <div class="aspect-16/10 overflow-hidden">
+      <Image
+        src={pkg.data.heroImage}
+        alt={pkg.data.heroAlt}
+        widths={[400, 640, 920]}
+        sizes="(max-width: 768px) calc(100vw - 2rem), 50vw"
+        format="webp"
+        quality={66}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+      />
+    </div>
+  </a>
+
+  <div class="p-6 sm:p-7">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+      <span
+        class:list={[variant === 'light' ? 'text-ochre font-semibold' : 'text-gold font-semibold']}
+      >
+        {formatInteger(pkg.data.days, locale)} {ui.packages.daysUnit} /{' '}
+        {formatInteger(pkg.data.nights, locale)} {ui.packages.nightsUnit}
+      </span>
+      <span class:list={[variant === 'light' ? 'text-ink-muted' : 'text-sandstone/85']}>
+        {ui.packages.startingFrom}{' '}
+        <strong
+          class:list={[
+            'font-semibold tabular-nums',
+            variant === 'light' ? 'text-obsidian' : 'text-chalk'
+          ]}
+        >
+          <bdi dir="ltr">{priceLabel}</bdi>
+        </strong>
+      </span>
+    </div>
+
+    <h3 class="font-display mt-3 text-2xl font-semibold">
+      <a
+        href={href}
+        class:list={[
+          'transition-colors',
+          variant === 'light' ? 'hover:text-ochre' : 'hover:text-gold'
+        ]}
+      >
+        {pkg.data.title}
+      </a>
+    </h3>
+
+    <p
+      class:list={[
+        'mt-2 text-sm leading-relaxed',
+        variant === 'light' ? 'text-ink-muted' : 'text-sandstone/85'
+      ]}
+    >
+      {pkg.data.summary}
+    </p>
+
+    <p
+      class:list={[
+        'mt-4 border-t pt-3.5 text-xs font-medium',
+        variant === 'light'
+          ? 'border-obsidian/10 text-obsidian/80'
+          : 'border-chalk/10 text-sandstone/80'
+      ]}
+    >
+      {stopsText}
+    </p>
+
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <a
+        href={href}
+        class:list={[
+          'inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors',
+          variant === 'light'
+            ? 'bg-ochre text-chalk hover:bg-ochre-hover'
+            : 'bg-gold text-obsidian hover:bg-chalk'
+        ]}
+      >
+        <span>{ui.packages.viewPackage}</span>
+        <DirectionArrow />
+      </a>
+      <span class:list={['text-xs', variant === 'light' ? 'text-ink-muted' : 'text-sandstone/75']}>
+        {ui.packages.perPerson}
+      </span>
+    </div>
+  </div>
+</article>

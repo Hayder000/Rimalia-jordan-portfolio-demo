@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import ammanCitadelImage from '@/assets/images/amman-citadel.jpg';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import DirectionArrow from '@/components/ui/DirectionArrow.astro';
+import { LOCALES, type Locale } from '@/i18n/ui';
+import { getUi, localePath, resolveLocale } from '@/i18n/utils';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale: Locale = resolveLocale(Astro.params.lang);
+const ui = getUi(locale);
+---
+
+<BaseLayout locale={locale} title={ui.meta.aboutTitle} description={ui.meta.aboutDescription}>
+  <section class="bg-obsidian text-chalk py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <Breadcrumbs
+        locale={locale}
+        items={[
+          { label: ui.breadcrumbs.home, href: localePath(locale) },
+          { label: ui.breadcrumbs.about }
+        ]}
+      />
+
+      <div class="mt-8 grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <h1 class="font-display text-4xl font-semibold sm:text-5xl">{ui.about.pageTitle}</h1>
+          <p class="text-sandstone mt-5 text-base leading-relaxed sm:text-lg">
+            {ui.about.pageLead}
+          </p>
+          <div class="mt-7">
+            <a
+              href={localePath(locale, 'packages')}
+              class="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-11 items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors"
+            >
+              <span>{ui.home.heroPrimaryCta}</span>
+              <DirectionArrow />
+            </a>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl lg:col-span-6">
+          <Image
+            src={ammanCitadelImage}
+            alt={
+              locale === 'ar'
+                ? 'البوابة الأموية في جبل القلعة بمدينة عمّان في الأردن'
+                : 'Stone archway of the Umayyad Palace at Amman Citadel overlooking Jordan capital'
+            }
+            widths={[440, 760, 1120]}
+            sizes="(max-width: 1024px) calc(100vw - 2rem), 50vw"
+            format="webp"
+            quality={68}
+            loading="eager"
+            fetchpriority="high"
+            decoding="sync"
+            class="aspect-4/3 w-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-light bg-dune text-obsidian py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <div data-horizon-line class="bg-ochre mb-4 h-0.5 w-16"></div>
+        <h2 class="font-display text-3xl font-semibold">{ui.about.storyHeading}</h2>
+        <div class="text-ink-muted mt-5 space-y-4 text-base leading-relaxed sm:text-lg">
+          {ui.about.storyParagraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      </div>
+
+      <h2 class="font-display text-obsidian mt-14 text-3xl font-semibold">
+        {ui.about.teamHeading}
+      </h2>
+      <div class="mt-7 grid gap-6 md:grid-cols-3">
+        {ui.about.team.map((member) => (
+          <article class="border-obsidian/12 bg-sandstone/55 rounded-xl border p-6">
+            <p class="text-ochre text-xs font-semibold">{member.region}</p>
+            <h3 class="font-display text-obsidian mt-2 text-2xl font-semibold">{member.name}</h3>
+            <p class="text-obsidian/85 mt-1 text-sm font-medium">{member.role}</p>
+            <p class="text-ink-muted mt-3 text-sm leading-relaxed">{member.bio}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-obsidian-soft text-chalk py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 class="font-display text-3xl font-semibold">{ui.about.principlesHeading}</h2>
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {ui.about.principles.map((item) => (
+          <div class="border-chalk/12 bg-obsidian rounded-xl border p-6">
+            <h3 class="font-display text-gold text-xl font-semibold">{item.title}</h3>
+            <p class="text-sandstone/85 mt-2.5 text-sm leading-relaxed">{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

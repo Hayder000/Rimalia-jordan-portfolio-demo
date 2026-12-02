@@ -1,0 +1,129 @@
+---
+import { AGENCY_CONTACT, type Locale } from '@/i18n/ui';
+import { buildWhatsAppUrl, getUi, localePath } from '@/i18n/utils';
+import { getDestinationsByLocale } from '@/lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const destinations = await getDestinationsByLocale(locale);
+const quickWhatsappText =
+  locale === 'ar'
+    ? 'مرحباً فريق درب الأردن، أرغب بالاستفسار عن رحلة إلى الأردن.'
+    : 'Hello Darb Jordan team, I would like to inquire about planning a trip to Jordan.';
+---
+
+<footer class="border-chalk/10 bg-obsidian text-chalk border-t">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-16">
+    <div class="grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <a
+          href={localePath(locale)}
+          class="font-display text-chalk hover:text-gold inline-block text-2xl font-semibold transition-colors"
+        >
+          {ui.meta.siteName}
+        </a>
+        <p class="text-sandstone/85 mt-3 max-w-md text-sm leading-relaxed">{ui.footer.tagline}</p>
+        <div class="border-gold/30 bg-obsidian-soft/80 text-sandstone mt-5 rounded-md border p-3.5 text-xs leading-relaxed">
+          <span class="text-gold font-semibold">{ui.demo.badge}: </span>
+          {ui.demo.footerNote}
+        </div>
+      </div>
+
+      <div class="md:col-span-2">
+        <h2 class="text-gold text-sm font-semibold">{ui.footer.exploreHeading}</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a
+              href={localePath(locale)}
+              class="text-chalk/85 hover:text-gold inline-flex min-h-9 items-center transition-colors"
+            >
+              {ui.nav.home}
+            </a>
+          </li>
+          <li>
+            <a
+              href={localePath(locale, 'destinations')}
+              class="text-chalk/85 hover:text-gold inline-flex min-h-9 items-center transition-colors"
+            >
+              {ui.nav.destinations}
+            </a>
+          </li>
+          <li>
+            <a
+              href={localePath(locale, 'packages')}
+              class="text-chalk/85 hover:text-gold inline-flex min-h-9 items-center transition-colors"
+            >
+              {ui.nav.packages}
+            </a>
+          </li>
+          <li>
+            <a
+              href={localePath(locale, 'about')}
+              class="text-chalk/85 hover:text-gold inline-flex min-h-9 items-center transition-colors"
+            >
+              {ui.nav.about}
+            </a>
+          </li>
+          <li>
+            <a
+              href={localePath(locale, 'contact')}
+              class="text-chalk/85 hover:text-gold inline-flex min-h-9 items-center transition-colors"
+            >
+              {ui.nav.contact}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <h2 class="text-gold text-sm font-semibold">{ui.footer.regionsHeading}</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {destinations.map((dest) => (
+            <li>
+              <a
+                href={localePath(locale, `destinations/${dest.data.routeSlug}`)}
+                class="text-chalk/85 hover:text-gold inline-flex min-h-9 items-center transition-colors"
+              >
+                {dest.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <h2 class="text-gold text-sm font-semibold">{ui.footer.contactHeading}</h2>
+        <ul class="text-sandstone/90 mt-4 space-y-3 text-sm">
+          <li>{ui.contact.addressValue}</li>
+          <li>
+            <a
+              href={buildWhatsAppUrl(quickWhatsappText)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-11 items-center rounded-md px-4 py-2 font-semibold transition-colors"
+            >
+              <bdi dir="ltr">{AGENCY_CONTACT.phoneDisplay}</bdi>
+            </a>
+          </li>
+          <li>
+            <bdi dir="ltr" class="text-chalk/75 text-xs">
+              {AGENCY_CONTACT.email}
+            </bdi>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-chalk/10 text-sandstone/75 mt-12 flex flex-col gap-2 border-t pt-6 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <p>{ui.footer.copyright}</p>
+      <p class="text-gold font-medium">
+        {ui.footer.madeBy} • {locale === 'ar' ? <bdi dir="ltr">hayderov</bdi> : 'حيدروف'}
+      </p>
+      <p>{ui.footer.nativeReviewNote}</p>
+    </div>
+  </div>
+</footer>

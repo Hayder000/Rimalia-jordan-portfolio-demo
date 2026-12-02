@@ -1,0 +1,130 @@
+---
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import PackageSummaryCard from '@/components/shared/PackageSummaryCard.astro';
+import { TourPriceEstimator } from '@/features/estimator/TourPriceEstimator';
+import type { EstimatorPackageOption } from '@/features/estimator/pricing';
+import { LOCALES, type Locale } from '@/i18n/ui';
+import { getUi, localePath, resolveLocale } from '@/i18n/utils';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDestinationsByLocale, getPackagesByLocale } from '@/lib/content';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale: Locale = resolveLocale(Astro.params.lang);
+const ui = getUi(locale);
+const destinations = await getDestinationsByLocale(locale);
+const packages = await getPackagesByLocale(locale);
+
+const destinationTitles: Record<string, string> = Object.fromEntries(
+  destinations.map((entry) => [entry.data.routeSlug, entry.data.title])
+);
+
+const estimatorPackages: EstimatorPackageOption[] = packages.map((pkg) => ({
+  slug: pkg.data.routeSlug,
+  title: pkg.data.title,
+  days: pkg.data.days,
+  nights: pkg.data.nights,
+  startingPriceJod: pkg.data.startingPriceJod
+}));
+
+const filterTabs = [
+  { key: 'all', label: ui.packages.filters.all },
+  { key: 'signature', label: ui.packages.filters.signature },
+  { key: 'desert', label: ui.packages.filters.desert },
+  { key: 'coastal', label: ui.packages.filters.coastal },
+  { key: 'heritage', label: ui.packages.filters.heritage }
+] as const;
+---
+
+<BaseLayout locale={locale} title={ui.meta.packagesTitle} description={ui.meta.packagesDescription}>
+  <section class="bg-obsidian text-chalk py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <Breadcrumbs
+        locale={locale}
+        items={[
+          { label: ui.breadcrumbs.home, href: localePath(locale) },
+          { label: ui.breadcrumbs.packages }
+        ]}
+      />
+      <div class="mt-6 max-w-3xl">
+        <h1 class="font-display text-4xl font-semibold sm:text-5xl">{ui.packages.pageTitle}</h1>
+        <p class="text-sandstone mt-4 text-base leading-relaxed sm:text-lg">
+          {ui.packages.pageLead}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-light bg-dune text-obsidian py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div
+        role="group"
+        aria-label={ui.packages.filterLabel}
+        class="flex flex-wrap items-center gap-2.5"
+      >
+        {filterTabs.map((tab, index) => (
+          <button
+            type="button"
+            data-filter-btn={tab.key}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            class:list={[
+              'min-h-11 rounded-md border px-4 py-2 text-sm font-semibold transition-colors',
+              index === 0
+                ? 'border-ochre bg-ochre text-chalk'
+                : 'border-obsidian/20 bg-sandstone/45 text-obsidian hover:border-ochre'
+            ]}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div id="packages-grid" class="mt-8 grid gap-6 md:grid-cols-2">
+        {packages.map((pkg) => (
+          <div data-package-theme={pkg.data.theme}>
+            <PackageSummaryCard
+              pkg={pkg}
+              locale={locale}
+              destinationTitles={destinationTitles}
+              variant="light"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-obsidian-soft py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <TourPriceEstimator client:visible locale={locale} packages={estimatorPackages} />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-package-theme]');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.getAttribute('data-filter-btn') ?? 'all';
+      buttons.forEach((other) => {
+        const isCurrent = other === btn;
+        other.setAttribute('aria-pressed', String(isCurrent));
+        other.classList.toggle('border-ochre', isCurrent);
+        other.classList.toggle('bg-ochre', isCurrent);
+        other.classList.toggle('text-chalk', isCurrent);
+        other.classList.toggle('border-obsidian/20', !isCurrent);
+        other.classList.toggle('bg-sandstone/45', !isCurrent);
+        other.classList.toggle('text-obsidian', !isCurrent);
+      });
+
+      cards.forEach((card) => {
+        const theme = card.getAttribute('data-package-theme');
+        card.hidden = selected !== 'all' && theme !== selected;
+      });
+    });
+  });
+</script>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://darb-jordan.pages.dev/sitemap-index.xml

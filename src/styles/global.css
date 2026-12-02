@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-obsidian: #1a1310;
+  --color-obsidian-soft: #261c17;
+  --color-dune: #f5e6d3;
+  --color-sandstone: #e8cdb0;
+  --color-ochre: #9e3f1c;
+  --color-ochre-hover: #833214;
+  --color-gold: #dda14e;
+  --color-chalk: #fff9f2;
+  --color-ink-muted: #4a372d;
+  --color-teal: #1f5e5b;
+
+  --font-display-en: 'Fraunces Variable', Georgia, serif;
+  --font-display-ar: 'El Messiri', 'IBM Plex Sans Arabic', sans-serif;
+  --font-sans-en: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-sans-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-obsidian);
+    color: var(--color-chalk);
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+  }
+
+  html[lang='en'] body {
+    --font-sans: var(--font-sans-en);
+    font-family: var(--font-sans-en);
+    line-height: 1.6;
+  }
+
+  html[lang='ar'] body {
+    --font-sans: var(--font-sans-ar);
+    font-family: var(--font-sans-ar);
+    line-height: 1.8;
+  }
+
+  html[lang='en'] .font-display {
+    font-family: var(--font-display-en);
+    line-height: 1.12;
+  }
+
+  html[lang='ar'] .font-display {
+    font-family: var(--font-display-ar);
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  html[lang='ar'] * {
+    letter-spacing: 0;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :target,
+  :focus,
+  [id] {
+    scroll-margin-top: 7.5rem;
+    scroll-margin-bottom: 3rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  .surface-light :focus-visible {
+    outline: 2px solid var(--color-ochre);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.visually-hidden-skip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.visually-hidden-skip:focus {
+  position: fixed;
+  top: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  clip: auto;
+  white-space: normal;
+  background-color: var(--color-ochre);
+  color: var(--color-chalk);
+  border-radius: 0.375rem;
+  font-weight: 600;
+}
