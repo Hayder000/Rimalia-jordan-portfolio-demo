@@ -34,7 +34,7 @@ const estimatorPackages: EstimatorPackageOption[] = packages.map((item) => ({
           { label: ui.breadcrumbs.contact }
         ]}
       />
-      <div class="mt-6 max-w-3xl">
+      <div class="hero-enter mt-6 max-w-3xl">
         <h1 class="font-display text-4xl font-semibold sm:text-5xl">{ui.contact.pageTitle}</h1>
         <p class="text-sandstone mt-4 text-base leading-relaxed sm:text-lg">
           {ui.contact.pageLead}
@@ -45,9 +45,11 @@ const estimatorPackages: EstimatorPackageOption[] = packages.map((item) => ({
 
   <section class="surface-light bg-dune text-obsidian py-12 sm:py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <WhatsAppInquiryBuilder client:load locale={locale} packages={estimatorPackages} />
+      <div class="hero-enter-delayed">
+        <WhatsAppInquiryBuilder client:load locale={locale} packages={estimatorPackages} />
+      </div>
 
-      <div class="bg-obsidian text-chalk mt-12 rounded-2xl p-6 sm:p-8">
+      <div data-reveal class="bg-obsidian text-chalk mt-12 rounded-2xl p-6 sm:p-8">
         <h2 class="font-display text-gold text-2xl font-semibold">{ui.contact.studioHeading}</h2>
         <dl class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <div>

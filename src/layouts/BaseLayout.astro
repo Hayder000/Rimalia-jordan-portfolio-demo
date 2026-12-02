@@ -86,20 +86,11 @@ const jsonLdPayload = structuredData
 
     <script>
       const runMotion = () => {
-        const isDesktopRich = window.matchMedia(
-          '(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
-        ).matches;
-
-        if (!isDesktopRich) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           return;
         }
 
-        const schedule =
-          'requestIdleCallback' in window
-            ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 1200 })
-            : (cb: () => void) => window.setTimeout(cb, 120);
-
-        schedule(() => {
+        window.requestAnimationFrame(() => {
           void import('@/scripts/scroll-motion').then(({ initScrollMotion }) => {
             initScrollMotion();
           });

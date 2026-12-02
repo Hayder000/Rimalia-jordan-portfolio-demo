@@ -30,7 +30,7 @@ const destinations = await getDestinationsByLocale(locale);
           { label: ui.breadcrumbs.destinations }
         ]}
       />
-      <div class="mt-6 max-w-3xl">
+      <div class="hero-enter mt-6 max-w-3xl">
         <h1 class="font-display text-4xl font-semibold sm:text-5xl">{ui.destinations.pageTitle}</h1>
         <p class="text-sandstone mt-4 text-base leading-relaxed sm:text-lg">
           {ui.destinations.pageLead}
@@ -46,20 +46,25 @@ const destinations = await getDestinationsByLocale(locale);
           const reverseDesktop = idx % 2 === 1;
           const detailUrl = localePath(locale, `destinations/${dest.data.routeSlug}`);
           return (
-            <article class="border-obsidian/12 bg-sandstone/50 grid overflow-hidden rounded-2xl border lg:grid-cols-12">
+            <article
+              data-reveal
+              class="group border-obsidian/12 bg-sandstone/50 hover:border-ochre/45 hover:shadow-obsidian/10 grid overflow-hidden rounded-2xl border transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl lg:grid-cols-12"
+            >
               <div class:list={['overflow-hidden lg:col-span-6', reverseDesktop && 'lg:order-2']}>
                 <a href={detailUrl} class="block h-full overflow-hidden">
-                  <Image
-                    src={dest.data.heroImage}
-                    alt={dest.data.heroAlt}
-                    widths={[420, 720, 1080]}
-                    sizes="(max-width: 1024px) calc(100vw - 2rem), 50vw"
-                    format="webp"
-                    quality={68}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    decoding={idx === 0 ? 'sync' : 'async'}
-                    class="aspect-16/10 h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03] lg:aspect-auto"
-                  />
+                  <div data-reveal-frame class="h-full">
+                    <Image
+                      src={dest.data.heroImage}
+                      alt={dest.data.heroAlt}
+                      widths={[420, 720, 1080]}
+                      sizes="(max-width: 1024px) calc(100vw - 2rem), 50vw"
+                      format="webp"
+                      quality={68}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding={idx === 0 ? 'sync' : 'async'}
+                      class="aspect-16/10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] lg:aspect-auto"
+                    />
+                  </div>
                 </a>
               </div>
 
@@ -116,10 +121,16 @@ const destinations = await getDestinationsByLocale(locale);
 
   <section class="bg-obsidian text-chalk py-14 sm:py-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <h2 class="font-display text-3xl font-semibold">{ui.destinations.seasonGuideTitle}</h2>
-      <div class="mt-8 grid gap-6 md:grid-cols-3">
+      <div data-reveal>
+        <div data-horizon-line class="bg-gold mb-4 h-0.5 w-16"></div>
+        <h2 class="font-display text-3xl font-semibold">{ui.destinations.seasonGuideTitle}</h2>
+      </div>
+      <div data-stagger-group class="mt-8 grid gap-6 md:grid-cols-3">
         {ui.destinations.seasons.map((season) => (
-          <div class="border-chalk/12 bg-obsidian-soft rounded-xl border p-6">
+          <div
+            data-stagger-item
+            class="border-chalk/12 bg-obsidian-soft hover:border-gold/35 rounded-xl border p-6 transition-all duration-300 ease-out hover:-translate-y-1"
+          >
             <div class="flex items-baseline justify-between gap-2">
               <h3 class="font-display text-gold text-2xl font-semibold">{season.name}</h3>
               <span class="text-sandstone/80 text-xs font-medium">{season.months}</span>

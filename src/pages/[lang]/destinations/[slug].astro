@@ -61,8 +61,11 @@ void LOCALES;
   description={destination.data.summary}
   structuredData={structuredData}
 >
-  <section class="bg-obsidian relative flex min-h-[60svh] items-end overflow-hidden py-12 sm:py-16">
-    <div class="pointer-events-none absolute inset-0">
+  <section
+    data-hero-section
+    class="bg-obsidian relative flex min-h-[60svh] items-end overflow-hidden py-12 sm:py-16"
+  >
+    <div data-hero-parallax class="hero-media-settle pointer-events-none absolute inset-0">
       <Image
         src={destination.data.heroImage}
         alt={destination.data.heroAlt}
@@ -81,7 +84,7 @@ void LOCALES;
       class="from-obsidian via-obsidian/65 to-obsidian/35 pointer-events-none absolute inset-0 bg-gradient-to-t"
     ></div>
 
-    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
+    <div class="hero-enter relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
       <Breadcrumbs
         locale={locale}
         items={[
@@ -102,20 +105,20 @@ void LOCALES;
 
   <section class="border-chalk/10 bg-obsidian-soft text-chalk border-y">
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <dl class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+      <dl data-stagger-group class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-stagger-item>
           <dt class="text-sandstone/70 text-xs">{ui.destinations.driveFromAmman}</dt>
           <dd class="mt-1 text-sm font-semibold">{destination.data.driveFromAmman}</dd>
         </div>
-        <div>
+        <div data-stagger-item>
           <dt class="text-sandstone/70 text-xs">{ui.destinations.bestSeason}</dt>
           <dd class="mt-1 text-sm font-semibold">{destination.data.bestSeason}</dd>
         </div>
-        <div>
+        <div data-stagger-item>
           <dt class="text-sandstone/70 text-xs">{ui.destinations.elevation}</dt>
           <dd class="mt-1 text-sm font-semibold">{destination.data.elevation}</dd>
         </div>
-        <div>
+        <div data-stagger-item>
           <dt class="text-sandstone/70 text-xs">{ui.destinations.coordinates}</dt>
           <dd class="mt-1 text-sm font-semibold">
             <bdi dir="ltr">{destination.data.coordinates}</bdi>
@@ -129,19 +132,27 @@ void LOCALES;
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
       <div class="grid gap-12 lg:grid-cols-12">
         <div class="lg:col-span-7">
-          <p class="text-obsidian text-lg leading-relaxed font-medium sm:text-xl">
-            {destination.data.summary}
-          </p>
-          <div class="text-ink-muted mt-5 space-y-4 text-base leading-relaxed">
-            <Content />
+          <div data-reveal>
+            <p class="text-obsidian text-lg leading-relaxed font-medium sm:text-xl">
+              {destination.data.summary}
+            </p>
+            <div class="text-ink-muted mt-5 space-y-4 text-base leading-relaxed">
+              <Content />
+            </div>
           </div>
 
-          <h2 class="font-display text-obsidian mt-10 text-2xl font-semibold sm:text-3xl">
+          <h2
+            data-reveal
+            class="font-display text-obsidian mt-10 text-2xl font-semibold sm:text-3xl"
+          >
             {ui.destinations.highlightsHeading}
           </h2>
-          <div class="mt-5 space-y-4">
+          <div data-stagger-group class="mt-5 space-y-4">
             {destination.data.highlights.map((item) => (
-              <div class="border-obsidian/12 bg-sandstone/55 rounded-xl border p-5">
+              <div
+                data-stagger-item
+                class="border-obsidian/12 bg-sandstone/55 hover:border-ochre/35 rounded-xl border p-5 transition-all duration-300 ease-out hover:-translate-y-0.5"
+              >
                 <h3 class="font-display text-obsidian text-xl font-semibold">{item.title}</h3>
                 <p class="text-ink-muted mt-2 text-sm leading-relaxed sm:text-base">
                   {item.detail}
@@ -152,7 +163,7 @@ void LOCALES;
         </div>
 
         <aside class="space-y-8 lg:col-span-5">
-          <div class="bg-obsidian text-chalk rounded-xl p-6 sm:p-7">
+          <div data-reveal class="bg-obsidian text-chalk rounded-xl p-6 sm:p-7">
             <h2 class="font-display text-gold text-xl font-semibold">
               {ui.destinations.practicalTipHeading}
             </h2>
@@ -162,23 +173,28 @@ void LOCALES;
           </div>
 
           <div>
-            <h2 class="font-display text-obsidian text-xl font-semibold">
+            <h2 data-reveal class="font-display text-obsidian text-xl font-semibold">
               {ui.destinations.galleryHeading}
             </h2>
-            <div class="mt-4 space-y-5">
+            <div data-stagger-group class="mt-4 space-y-5">
               {destination.data.gallery.map((photo) => (
-                <figure class="border-obsidian/12 bg-sandstone/45 overflow-hidden rounded-xl border">
-                  <Image
-                    src={photo.image}
-                    alt={photo.alt}
-                    widths={[480, 780]}
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    format="webp"
-                    quality={76}
-                    loading="lazy"
-                    decoding="async"
-                    class="aspect-16/10 w-full object-cover"
-                  />
+                <figure
+                  data-stagger-item
+                  class="group border-obsidian/12 bg-sandstone/45 overflow-hidden rounded-xl border"
+                >
+                  <div data-reveal-frame class="overflow-hidden">
+                    <Image
+                      src={photo.image}
+                      alt={photo.alt}
+                      widths={[420, 720]}
+                      sizes="(max-width: 1024px) calc(100vw - 2rem), 40vw"
+                      format="webp"
+                      quality={68}
+                      loading="lazy"
+                      decoding="async"
+                      class="aspect-16/10 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                  </div>
                   <figcaption class="text-ink-muted px-4 py-3 text-xs font-medium">
                     {photo.caption}
                   </figcaption>

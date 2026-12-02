@@ -27,7 +27,7 @@ const ui = getUi(locale);
       />
 
       <div class="mt-8 grid items-center gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-6">
+        <div class="hero-enter lg:col-span-6">
           <h1 class="font-display text-4xl font-semibold sm:text-5xl">{ui.about.pageTitle}</h1>
           <p class="text-sandstone mt-5 text-base leading-relaxed sm:text-lg">
             {ui.about.pageLead}
@@ -35,15 +35,15 @@ const ui = getUi(locale);
           <div class="mt-7">
             <a
               href={localePath(locale, 'packages')}
-              class="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-11 items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors"
+              class="group/cta bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-11 items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98]"
             >
               <span>{ui.home.heroPrimaryCta}</span>
-              <DirectionArrow />
+              <DirectionArrow class="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1 rtl:group-hover/cta:-translate-x-1" />
             </a>
           </div>
         </div>
 
-        <div class="overflow-hidden rounded-2xl lg:col-span-6">
+        <div class="hero-media-settle overflow-hidden rounded-2xl lg:col-span-6">
           <Image
             src={ammanCitadelImage}
             alt={
@@ -67,7 +67,7 @@ const ui = getUi(locale);
 
   <section class="surface-light bg-dune text-obsidian py-14 sm:py-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <div class="max-w-3xl">
+      <div data-reveal class="max-w-3xl">
         <div data-horizon-line class="bg-ochre mb-4 h-0.5 w-16"></div>
         <h2 class="font-display text-3xl font-semibold">{ui.about.storyHeading}</h2>
         <div class="text-ink-muted mt-5 space-y-4 text-base leading-relaxed sm:text-lg">
@@ -77,12 +77,15 @@ const ui = getUi(locale);
         </div>
       </div>
 
-      <h2 class="font-display text-obsidian mt-14 text-3xl font-semibold">
+      <h2 data-reveal class="font-display text-obsidian mt-14 text-3xl font-semibold">
         {ui.about.teamHeading}
       </h2>
-      <div class="mt-7 grid gap-6 md:grid-cols-3">
+      <div data-stagger-group class="mt-7 grid gap-6 md:grid-cols-3">
         {ui.about.team.map((member) => (
-          <article class="border-obsidian/12 bg-sandstone/55 rounded-xl border p-6">
+          <article
+            data-stagger-item
+            class="border-obsidian/12 bg-sandstone/55 hover:border-ochre/35 rounded-xl border p-6 transition-all duration-300 ease-out hover:-translate-y-1"
+          >
             <p class="text-ochre text-xs font-semibold">{member.region}</p>
             <h3 class="font-display text-obsidian mt-2 text-2xl font-semibold">{member.name}</h3>
             <p class="text-obsidian/85 mt-1 text-sm font-medium">{member.role}</p>
@@ -95,10 +98,16 @@ const ui = getUi(locale);
 
   <section class="bg-obsidian-soft text-chalk py-14 sm:py-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <h2 class="font-display text-3xl font-semibold">{ui.about.principlesHeading}</h2>
-      <div class="mt-8 grid gap-6 md:grid-cols-3">
+      <div data-reveal>
+        <div data-horizon-line class="bg-gold mb-4 h-0.5 w-16"></div>
+        <h2 class="font-display text-3xl font-semibold">{ui.about.principlesHeading}</h2>
+      </div>
+      <div data-stagger-group class="mt-8 grid gap-6 md:grid-cols-3">
         {ui.about.principles.map((item) => (
-          <div class="border-chalk/12 bg-obsidian rounded-xl border p-6">
+          <div
+            data-stagger-item
+            class="border-chalk/12 bg-obsidian hover:border-gold/35 rounded-xl border p-6 transition-all duration-300 ease-out hover:-translate-y-1"
+          >
             <h3 class="font-display text-gold text-xl font-semibold">{item.title}</h3>
             <p class="text-sandstone/85 mt-2.5 text-sm leading-relaxed">{item.body}</p>
           </div>

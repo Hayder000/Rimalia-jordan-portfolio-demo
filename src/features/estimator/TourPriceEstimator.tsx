@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Locale } from '@/i18n/ui';
 import { formatInteger, formatJod, getUi } from '@/i18n/utils';
 import {
@@ -15,6 +15,53 @@ import {
   type EstimatorPackageOption,
   type GuideStyle
 } from './pricing';
+
+function useAnimatedValue(target: number, durationMs = 260): number {
+  const [display, setDisplay] = useState<number>(target);
+  const currentRef = useRef<number>(target);
+
+  useEffect(() => {
+    const startVal = currentRef.current;
+    if (Math.abs(target - startVal) < 0.001) {
+      currentRef.current = target;
+      setDisplay(target);
+      return;
+    }
+
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      currentRef.current = target;
+      setDisplay(target);
+      return;
+    }
+
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const next = startVal + (target - startVal) * eased;
+      currentRef.current = next;
+      setDisplay(next);
+
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        currentRef.current = target;
+        setDisplay(target);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [target, durationMs]);
+
+  return display;
+}
 
 interface TourPriceEstimatorProps {
   locale: Locale;
@@ -130,6 +177,9 @@ export function TourPriceEstimator({
       // Ignore storage errors
     }
   };
+
+  const animatedTotalJod = useAnimatedValue(breakdown.totalJod);
+  const animatedPerTravelerJod = useAnimatedValue(breakdown.perTravelerJod);
 
   if (!activePackage) return null;
 
@@ -379,15 +429,15 @@ export function TourPriceEstimator({
               <p className="text-sandstone/80 text-xs">{ui.estimator.estimatedTotalLabel}</p>
               <p
                 data-testid="estimator-total"
-                className="font-display text-chalk mt-1 text-3xl font-semibold tabular-nums sm:text-4xl"
+                className="font-display text-chalk mt-1 text-3xl font-semibold tabular-nums transition-transform duration-200 sm:text-4xl"
               >
-                <bdi dir="ltr">{formatJod(breakdown.totalJod, locale)}</bdi>
+                <bdi dir="ltr">{formatJod(animatedTotalJod, locale)}</bdi>
               </p>
 
               <p className="text-sandstone mt-3 flex items-center justify-between text-xs sm:text-sm">
                 <span>{ui.estimator.perTravelerLabel}</span>
                 <strong className="text-gold tabular-nums">
-                  <bdi dir="ltr">{formatJod(breakdown.perTravelerJod, locale)}</bdi>
+                  <bdi dir="ltr">{formatJod(animatedPerTravelerJod, locale)}</bdi>
                 </strong>
               </p>
             </div>
@@ -396,7 +446,7 @@ export function TourPriceEstimator({
               <a
                 data-testid="estimator-contact-cta"
                 href={contactHref}
-                className="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-12 w-full items-center justify-center rounded-md px-5 py-3 text-sm font-semibold transition-colors"
+                className="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-12 w-full items-center justify-center rounded-md px-5 py-3 text-sm font-semibold transition-all duration-200 active:scale-[0.98]"
               >
                 {ui.estimator.contactCta}
               </a>
@@ -406,7 +456,7 @@ export function TourPriceEstimator({
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-gold/45 text-gold hover:bg-gold hover:text-obsidian inline-flex min-h-12 w-full items-center justify-center rounded-md border px-5 py-3 text-sm font-semibold transition-colors"
+                className="border-gold/45 text-gold hover:bg-gold hover:text-obsidian inline-flex min-h-12 w-full items-center justify-center rounded-md border px-5 py-3 text-sm font-semibold transition-all duration-200 active:scale-[0.98]"
               >
                 {ui.estimator.whatsappCta}
               </a>

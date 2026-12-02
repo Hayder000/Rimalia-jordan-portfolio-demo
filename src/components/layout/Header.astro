@@ -1,6 +1,7 @@
 ---
-import { getAlternateLocale, getUi, localePath, switchLocalePath } from '@/i18n/utils';
+import BrandMark from '@/components/ui/BrandMark.astro';
 import type { Locale } from '@/i18n/ui';
+import { getAlternateLocale, getUi, localePath, switchLocalePath } from '@/i18n/utils';
 
 interface Props {
   locale: Locale;
@@ -27,7 +28,7 @@ const activePath = normalizePath(currentPath);
 
 <header
   id="site-header"
-  class="border-chalk/10 bg-obsidian/95 sticky top-0 z-40 border-b transition-colors duration-200"
+  class="border-chalk/10 bg-obsidian/95 relative sticky top-0 z-40 border-b transition-colors duration-300"
 >
   <div class="border-chalk/10 bg-obsidian-soft text-sandstone border-b">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-1 text-[11px] sm:px-6 sm:text-xs">
@@ -40,29 +41,12 @@ const activePath = normalizePath(currentPath);
     </div>
   </div>
 
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
     <a
       href={localePath(locale)}
-      class="text-chalk hover:text-gold flex min-h-11 items-center gap-3 transition-colors"
+      class="group text-chalk hover:text-gold flex min-h-11 items-center gap-3 transition-colors duration-200"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        fill="none"
-        aria-hidden="true"
-        class="h-8 w-8 shrink-0"
-      >
-        <rect
-          width="36"
-          height="36"
-          rx="8"
-          fill="#261C17"
-          stroke="#DDA14E"
-          stroke-opacity="0.35"
-        ></rect>
-        <path d="M6 27L14.5 11L20 19.5L24.5 14L30 27H6Z" fill="#9E3F1C"></path>
-        <circle cx="25.5" cy="10.5" r="2.75" fill="#DDA14E"></circle>
-      </svg>
+      <BrandMark class="h-10 w-10 transition-transform duration-300 ease-out group-hover:scale-105" />
       <span class="font-display text-xl font-semibold tracking-tight sm:text-2xl">
         {ui.meta.siteName}
       </span>
@@ -76,7 +60,7 @@ const activePath = normalizePath(currentPath);
             href={link.href}
             aria-current={isCurrent ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-11 items-center rounded-md px-3.5 py-2 text-sm font-medium transition-colors',
+              'inline-flex min-h-11 items-center rounded-md px-3.5 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98]',
               isCurrent
                 ? 'bg-obsidian-soft text-gold'
                 : 'text-chalk/85 hover:bg-obsidian-soft/70 hover:text-chalk'
@@ -93,7 +77,7 @@ const activePath = normalizePath(currentPath);
         href={altUrl}
         hreflang={altLocale}
         data-locale-switch
-        class="border-gold/45 text-gold hover:bg-gold hover:text-obsidian inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3.5 py-2 text-sm font-semibold transition-colors"
+        class="border-gold/45 text-gold hover:bg-gold hover:text-obsidian inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3.5 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.97]"
       >
         {altLabel}
       </a>
@@ -104,7 +88,7 @@ const activePath = normalizePath(currentPath);
         aria-expanded="false"
         aria-controls="mobile-nav-drawer"
         aria-label={ui.nav.openMenu}
-        class="border-chalk/20 text-chalk hover:border-gold hover:text-gold inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border md:hidden"
+        class="border-chalk/20 text-chalk hover:border-gold hover:text-gold inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border transition-colors duration-200 active:scale-[0.96] md:hidden"
       >
         <svg
           id="menu-icon-open"
@@ -116,7 +100,7 @@ const activePath = normalizePath(currentPath);
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
-          class="h-5 w-5"
+          class="h-5 w-5 transition-transform duration-200"
         >
           <line x1="4" y1="7" x2="20" y2="7"></line>
           <line x1="4" y1="12" x2="20" y2="12"></line>
@@ -132,7 +116,7 @@ const activePath = normalizePath(currentPath);
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
-          class="hidden h-5 w-5"
+          class="hidden h-5 w-5 transition-transform duration-200"
         >
           <path d="M18 6 6 18"></path>
           <path d="m6 6 12 12"></path>
@@ -143,27 +127,36 @@ const activePath = normalizePath(currentPath);
 
   <div
     id="mobile-nav-drawer"
-    hidden
-    class="border-chalk/10 bg-obsidian-soft border-t px-4 py-4 md:hidden"
+    data-open="false"
+    inert
+    class="mobile-drawer-panel border-chalk/10 bg-obsidian-soft border-t md:hidden"
   >
-    <nav aria-label={ui.nav.primaryLabel} class="flex flex-col gap-1">
-      {navLinks.map((link) => {
-        const isCurrent = activePath === link.href;
-        return (
-          <a
-            href={link.href}
-            aria-current={isCurrent ? 'page' : undefined}
-            class:list={[
-              'flex min-h-12 items-center rounded-md px-4 py-2.5 text-base font-medium transition-colors',
-              isCurrent ? 'bg-ochre text-chalk' : 'text-chalk/90 hover:bg-obsidian/60'
-            ]}
-          >
-            {link.label}
-          </a>
-        );
-      })}
-    </nav>
+    <div class="mobile-drawer-inner">
+      <nav aria-label={ui.nav.primaryLabel} class="flex flex-col gap-1 px-4 py-4">
+        {navLinks.map((link) => {
+          const isCurrent = activePath === link.href;
+          return (
+            <a
+              href={link.href}
+              aria-current={isCurrent ? 'page' : undefined}
+              class:list={[
+                'flex min-h-12 items-center rounded-md px-4 py-2.5 text-base font-medium transition-colors duration-200',
+                isCurrent ? 'bg-ochre text-chalk' : 'text-chalk/90 hover:bg-obsidian/60'
+              ]}
+            >
+              {link.label}
+            </a>
+          );
+        })}
+      </nav>
+    </div>
   </div>
+
+  <div
+    data-scroll-progress
+    aria-hidden="true"
+    class="bg-gold pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 rtl:origin-right"
+  ></div>
 </header>
 
 <script define:vars={{ openLabel: ui.nav.openMenu, closeLabel: ui.nav.closeMenu }}>
@@ -176,7 +169,12 @@ const activePath = normalizePath(currentPath);
     const setOpen = (isOpen) => {
       toggleBtn.setAttribute('aria-expanded', String(isOpen));
       toggleBtn.setAttribute('aria-label', isOpen ? closeLabel : openLabel);
-      drawer.hidden = !isOpen;
+      drawer.setAttribute('data-open', String(isOpen));
+      if (isOpen) {
+        drawer.removeAttribute('inert');
+      } else {
+        drawer.setAttribute('inert', '');
+      }
       openIcon.classList.toggle('hidden', isOpen);
       closeIcon.classList.toggle('hidden', !isOpen);
     };

@@ -45,7 +45,7 @@ const closingWhatsappMessage =
     data-hero-section
     class="bg-obsidian relative flex min-h-[82svh] items-end overflow-hidden py-14 sm:py-20"
   >
-    <div data-hero-parallax class="pointer-events-none absolute inset-0">
+    <div data-hero-parallax class="hero-media-settle pointer-events-none absolute inset-0">
       <Image
         src={heroDesertImage}
         alt={
@@ -71,25 +71,25 @@ const closingWhatsappMessage =
 
     <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
       <div class="max-w-3xl">
-        <h1 class="font-display text-chalk text-4xl font-semibold sm:text-5xl lg:text-6xl">
+        <h1 class="hero-enter font-display text-chalk text-4xl font-semibold sm:text-5xl lg:text-6xl">
           {ui.home.heroTitle}
         </h1>
-        <p class="text-sandstone mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
+        <p class="hero-enter-delayed text-sandstone mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
           {ui.home.heroSubtitle}
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+        <div class="hero-enter-delayed mt-8 flex flex-wrap items-center gap-3.5">
           <a
             href={localePath(locale, 'packages')}
-            class="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-12 items-center gap-2.5 rounded-md px-6 py-3 text-sm font-semibold transition-colors sm:text-base"
+            class="group/cta bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-12 items-center gap-2.5 rounded-md px-6 py-3 text-sm font-semibold transition-all duration-200 active:scale-[0.98] sm:text-base"
           >
             <span>{ui.home.heroPrimaryCta}</span>
-            <DirectionArrow />
+            <DirectionArrow class="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1 rtl:group-hover/cta:-translate-x-1" />
           </a>
 
           <a
             href="#estimator-slot"
-            class="border-chalk/35 bg-obsidian/70 text-chalk hover:border-gold hover:text-gold inline-flex min-h-12 items-center rounded-md border px-6 py-3 text-sm font-semibold transition-colors sm:text-base"
+            class="border-chalk/35 bg-obsidian/70 text-chalk hover:border-gold hover:text-gold inline-flex min-h-12 items-center rounded-md border px-6 py-3 text-sm font-semibold transition-all duration-200 active:scale-[0.98] sm:text-base"
           >
             {ui.home.heroSecondaryCta}
           </a>
@@ -100,7 +100,7 @@ const closingWhatsappMessage =
 
   <section class="bg-obsidian text-chalk py-16 sm:py-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+      <div data-reveal class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div class="max-w-2xl">
           <div data-horizon-line class="bg-gold mb-4 h-0.5 w-16"></div>
           <h2 class="font-display text-3xl font-semibold sm:text-4xl">
@@ -110,7 +110,7 @@ const closingWhatsappMessage =
         </div>
         <a
           href={localePath(locale, 'destinations')}
-          class="border-gold/45 text-gold hover:bg-gold hover:text-obsidian inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition-colors"
+          class="border-gold/45 text-gold hover:bg-gold hover:text-obsidian inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.98]"
         >
           <span>{ui.home.viewAllDestinations}</span>
           <DirectionArrow />
@@ -118,7 +118,10 @@ const closingWhatsappMessage =
       </div>
 
       {petra && (
-        <article class="border-chalk/12 bg-obsidian-soft mt-10 grid overflow-hidden rounded-2xl border lg:grid-cols-12">
+        <article
+          data-reveal
+          class="border-chalk/12 bg-obsidian-soft hover:border-gold/35 mt-10 grid overflow-hidden rounded-2xl border transition-colors duration-300 lg:grid-cols-12"
+        >
           <div class="overflow-hidden lg:col-span-7">
             <div data-reveal-frame class="h-full">
               <Image
@@ -130,7 +133,7 @@ const closingWhatsappMessage =
                 quality={66}
                 loading="lazy"
                 decoding="async"
-                class="aspect-16/10 h-full w-full object-cover lg:aspect-auto"
+                class="aspect-16/10 h-full w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03] lg:aspect-auto"
               />
             </div>
           </div>
@@ -157,19 +160,22 @@ const closingWhatsappMessage =
             <div class="mt-7">
               <a
                 href={localePath(locale, `destinations/${petra.data.routeSlug}`)}
-                class="bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-11 items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors"
+                class="group/btn bg-ochre text-chalk hover:bg-ochre-hover inline-flex min-h-11 items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98]"
               >
                 <span>{ui.destinations.exploreLabel}</span>
-                <DirectionArrow />
+                <DirectionArrow class="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1" />
               </a>
             </div>
           </div>
         </article>
       )}
 
-      <div class="mt-6 grid gap-6 md:grid-cols-2">
+      <div data-stagger-group class="mt-6 grid gap-6 md:grid-cols-2">
         {otherDestinations.map((dest) => (
-          <article class="group border-chalk/12 bg-obsidian-soft overflow-hidden rounded-xl border">
+          <article
+            data-stagger-item
+            class="group border-chalk/12 bg-obsidian-soft hover:border-gold/45 overflow-hidden rounded-xl border transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-black/35"
+          >
             <a
               href={localePath(locale, `destinations/${dest.data.routeSlug}`)}
               class="block overflow-hidden"
@@ -184,7 +190,7 @@ const closingWhatsappMessage =
                   quality={66}
                   loading="lazy"
                   decoding="async"
-                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
               </div>
             </a>
@@ -196,7 +202,7 @@ const closingWhatsappMessage =
               <h3 class="font-display text-chalk mt-2 text-2xl font-semibold">
                 <a
                   href={localePath(locale, `destinations/${dest.data.routeSlug}`)}
-                  class="hover:text-gold transition-colors"
+                  class="hover:text-gold transition-colors duration-200"
                 >
                   {dest.data.title}
                 </a>
@@ -205,10 +211,10 @@ const closingWhatsappMessage =
               <div class="mt-5">
                 <a
                   href={localePath(locale, `destinations/${dest.data.routeSlug}`)}
-                  class="text-gold hover:text-chalk inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition-colors"
+                  class="group/btn text-gold hover:text-chalk inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition-colors duration-200"
                 >
                   <span>{ui.destinations.exploreLabel}</span>
-                  <DirectionArrow />
+                  <DirectionArrow class="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1" />
                 </a>
               </div>
             </div>
@@ -220,7 +226,7 @@ const closingWhatsappMessage =
 
   <section class="surface-light bg-dune text-obsidian py-16 sm:py-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+      <div data-reveal class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div class="max-w-2xl">
           <div data-horizon-line class="bg-ochre mb-4 h-0.5 w-16"></div>
           <h2 class="font-display text-3xl font-semibold sm:text-4xl">{ui.home.packagesTitle}</h2>
@@ -228,14 +234,14 @@ const closingWhatsappMessage =
         </div>
         <a
           href={localePath(locale, 'packages')}
-          class="border-obsidian/25 text-obsidian hover:bg-obsidian hover:text-chalk inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition-colors"
+          class="border-obsidian/25 text-obsidian hover:bg-obsidian hover:text-chalk inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.98]"
         >
           <span>{ui.home.viewAllPackages}</span>
           <DirectionArrow />
         </a>
       </div>
 
-      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+      <div data-stagger-group class="mt-10 grid gap-6 lg:grid-cols-3">
         {featuredPackages.map((pkg) => (
           <PackageSummaryCard
             pkg={pkg}
@@ -249,7 +255,7 @@ const closingWhatsappMessage =
   </section>
 
   <section id="estimator-slot" class="bg-obsidian-soft py-14 sm:py-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div data-reveal class="mx-auto max-w-7xl px-4 sm:px-6">
       <TourPriceEstimator client:visible locale={locale} packages={estimatorPackages} />
     </div>
   </section>
@@ -257,15 +263,18 @@ const closingWhatsappMessage =
   <section class="surface-light bg-sandstone text-obsidian py-16 sm:py-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
       <div class="grid gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-5">
+        <div data-reveal class="lg:col-span-5">
           <div data-horizon-line class="bg-ochre mb-4 h-0.5 w-16"></div>
           <h2 class="font-display text-3xl font-semibold sm:text-4xl">{ui.home.ethosTitle}</h2>
           <p class="text-ink-muted mt-4 text-base leading-relaxed">{ui.home.ethosBody}</p>
         </div>
 
-        <div class="grid gap-6 sm:grid-cols-3 lg:col-span-7">
+        <div data-stagger-group class="grid gap-6 sm:grid-cols-3 lg:col-span-7">
           {ui.home.ethosPoints.map((point) => (
-            <div class="border-obsidian/12 bg-dune rounded-xl border p-6">
+            <div
+              data-stagger-item
+              class="border-obsidian/12 bg-dune rounded-xl border p-6 transition-transform duration-300 ease-out hover:-translate-y-1"
+            >
               <h3 class="font-display text-obsidian text-xl font-semibold">{point.title}</h3>
               <p class="text-ink-muted mt-2.5 text-sm leading-relaxed">{point.body}</p>
             </div>
@@ -273,7 +282,10 @@ const closingWhatsappMessage =
         </div>
       </div>
 
-      <div class="bg-obsidian text-chalk mt-14 flex flex-col justify-between gap-6 rounded-2xl p-8 sm:flex-row sm:items-center sm:p-10">
+      <div
+        data-reveal
+        class="bg-obsidian text-chalk mt-14 flex flex-col justify-between gap-6 rounded-2xl p-8 sm:flex-row sm:items-center sm:p-10"
+      >
         <div class="max-w-xl">
           <h2 class="font-display text-2xl font-semibold sm:text-3xl">{ui.home.closingTitle}</h2>
           <p class="text-sandstone/85 mt-2 text-sm leading-relaxed sm:text-base">

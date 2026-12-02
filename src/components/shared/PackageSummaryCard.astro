@@ -22,11 +22,12 @@ const stopsText = pkg.data.destinations
 ---
 
 <article
+  data-stagger-item
   class:list={[
-    'group overflow-hidden rounded-xl border transition-colors',
+    'group overflow-hidden rounded-xl border transition-all duration-300 ease-out hover:-translate-y-1.5',
     variant === 'light'
-      ? 'border-obsidian/12 bg-sandstone/55 text-obsidian surface-light'
-      : 'border-chalk/12 bg-obsidian-soft text-chalk'
+      ? 'border-obsidian/12 bg-sandstone/55 text-obsidian surface-light hover:border-ochre/45 hover:shadow-obsidian/10 hover:shadow-xl'
+      : 'border-chalk/12 bg-obsidian-soft text-chalk hover:border-gold/45 hover:shadow-xl hover:shadow-black/35'
   ]}
 >
   <a href={href} class="block overflow-hidden">
@@ -40,7 +41,7 @@ const stopsText = pkg.data.destinations
         quality={66}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
       />
     </div>
   </a>
@@ -70,7 +71,7 @@ const stopsText = pkg.data.destinations
       <a
         href={href}
         class:list={[
-          'transition-colors',
+          'transition-colors duration-200',
           variant === 'light' ? 'hover:text-ochre' : 'hover:text-gold'
         ]}
       >
@@ -102,14 +103,14 @@ const stopsText = pkg.data.destinations
       <a
         href={href}
         class:list={[
-          'inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors',
+          'group/btn inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.98]',
           variant === 'light'
             ? 'bg-ochre text-chalk hover:bg-ochre-hover'
             : 'bg-gold text-obsidian hover:bg-chalk'
         ]}
       >
         <span>{ui.packages.viewPackage}</span>
-        <DirectionArrow />
+        <DirectionArrow class="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1" />
       </a>
       <span class:list={['text-xs', variant === 'light' ? 'text-ink-muted' : 'text-sandstone/75']}>
         {ui.packages.perPerson}

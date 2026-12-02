@@ -60,8 +60,11 @@ const structuredData = {
   description={pkg.data.summary}
   structuredData={structuredData}
 >
-  <section class="bg-obsidian relative flex min-h-[60svh] items-end overflow-hidden py-12 sm:py-16">
-    <div class="pointer-events-none absolute inset-0">
+  <section
+    data-hero-section
+    class="bg-obsidian relative flex min-h-[60svh] items-end overflow-hidden py-12 sm:py-16"
+  >
+    <div data-hero-parallax class="hero-media-settle pointer-events-none absolute inset-0">
       <Image
         src={pkg.data.heroImage}
         alt={pkg.data.heroAlt}
@@ -80,7 +83,7 @@ const structuredData = {
       class="from-obsidian via-obsidian/70 to-obsidian/35 pointer-events-none absolute inset-0 bg-gradient-to-t"
     ></div>
 
-    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
+    <div class="hero-enter relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
       <Breadcrumbs
         locale={locale}
         items={[
@@ -152,12 +155,18 @@ const structuredData = {
             </div>
           </div>
 
-          <h2 class="font-display text-obsidian mt-12 text-2xl font-semibold sm:text-3xl">
+          <h2
+            data-reveal
+            class="font-display text-obsidian mt-12 text-2xl font-semibold sm:text-3xl"
+          >
             {ui.packages.itineraryHeading}
           </h2>
-          <ol class="mt-6 space-y-5">
+          <ol data-stagger-group class="mt-6 space-y-5">
             {pkg.data.itinerary.map((stop) => (
-              <li class="border-obsidian/12 bg-sandstone/45 rounded-xl border p-5 sm:p-6">
+              <li
+                data-stagger-item
+                class="border-obsidian/12 bg-sandstone/45 hover:border-ochre/35 rounded-xl border p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 sm:p-6"
+              >
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                   <span class="bg-ochre text-chalk inline-flex items-center rounded-sm px-2.5 py-0.5 text-xs font-semibold">
                     {ui.packages.dayLabel} {formatInteger(stop.day, locale)}

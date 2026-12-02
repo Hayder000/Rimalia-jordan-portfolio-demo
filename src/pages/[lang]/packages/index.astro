@@ -48,7 +48,7 @@ const filterTabs = [
           { label: ui.breadcrumbs.packages }
         ]}
       />
-      <div class="mt-6 max-w-3xl">
+      <div class="hero-enter mt-6 max-w-3xl">
         <h1 class="font-display text-4xl font-semibold sm:text-5xl">{ui.packages.pageTitle}</h1>
         <p class="text-sandstone mt-4 text-base leading-relaxed sm:text-lg">
           {ui.packages.pageLead}
@@ -70,7 +70,7 @@ const filterTabs = [
             data-filter-btn={tab.key}
             aria-pressed={index === 0 ? 'true' : 'false'}
             class:list={[
-              'min-h-11 rounded-md border px-4 py-2 text-sm font-semibold transition-colors',
+              'min-h-11 rounded-md border px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.97]',
               index === 0
                 ? 'border-ochre bg-ochre text-chalk'
                 : 'border-obsidian/20 bg-sandstone/45 text-obsidian hover:border-ochre'
@@ -81,9 +81,9 @@ const filterTabs = [
         ))}
       </div>
 
-      <div id="packages-grid" class="mt-8 grid gap-6 md:grid-cols-2">
+      <div id="packages-grid" data-stagger-group class="mt-8 grid gap-6 md:grid-cols-2">
         {packages.map((pkg) => (
-          <div data-package-theme={pkg.data.theme}>
+          <div data-package-theme={pkg.data.theme} class="transition-opacity duration-300">
             <PackageSummaryCard
               pkg={pkg}
               locale={locale}
@@ -97,7 +97,7 @@ const filterTabs = [
   </section>
 
   <section class="bg-obsidian-soft py-14 sm:py-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div data-reveal class="mx-auto max-w-7xl px-4 sm:px-6">
       <TourPriceEstimator client:visible locale={locale} packages={estimatorPackages} />
     </div>
   </section>
@@ -123,7 +123,17 @@ const filterTabs = [
 
       cards.forEach((card) => {
         const theme = card.getAttribute('data-package-theme');
-        card.hidden = selected !== 'all' && theme !== selected;
+        const shouldHide = selected !== 'all' && theme !== selected;
+        card.hidden = shouldHide;
+        if (!shouldHide && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          card.animate(
+            [
+              { opacity: 0.35, transform: 'translate3d(0, 10px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ],
+            { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+        }
       });
     });
   });
